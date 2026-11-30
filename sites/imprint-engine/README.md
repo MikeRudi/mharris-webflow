@@ -116,7 +116,9 @@ Use pinned jsDelivr releases when switching to stable production code.
   See `iex-pricing-table.md` for CMS fields and the source-data audit.
 - Careers benefits no longer needs a component embed. `careerBenefits()` uses
   `.career-benefits`, `.career-benefits-track` and `.career-benefit-card`, creates
-  the draggable scrollbar, and keeps the normal vertical page scroll active.
+  the draggable scrollbar on desktop only, and keeps the normal vertical page scroll active.
+  Tablet and phones use hidden overflow on both axes, without custom dragging
+  or a generated scrollbar. Switching to mobile resets the track's scroll position.
   Its migrated CSS includes glass cards, stepped offsets and 2.6rem scrollbar
   side margins. Cards move by dragging or the range control, without wheel handling.
 - Custom Products uses native reusable components and instant category/decoration

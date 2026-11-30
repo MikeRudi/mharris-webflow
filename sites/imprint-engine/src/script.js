@@ -47,19 +47,20 @@ const onMobile = (fn) => gsap.matchMedia().add("(max-width: 991px)", fn);
 function initSite() {
   if (isWebflowEditor()) return null;
   if (initSite.cleanup) initSite.cleanup();
-  const cleanups = [initLenis(), articleListing(), customProducts(), careerBenefits(), careerOpenings(), productUpdates(), featureComparison(), featureDetails(), navTheme(), navigationDropdowns(), navigationSearch(), accordionLabels(), accordionSplitCards(), accordionImageCards(), accordionOne(), filterOne(),
+  const cleanups = [initLenis(), articleListing(), customProducts(), careerOpenings(), productUpdates(), featureComparison(), featureDetails(), navTheme(), navigationDropdowns(), navigationSearch(), accordionLabels(), accordionSplitCards(), accordionImageCards(), accordionOne(), filterOne(),
     catalogueAnimation(), homeFaqAnimation(), homeBackgroundMotion(), gradientBreathOne(), gradientAnimations(),
     compareDropAnimation(), compareGradientAnimation(), dropTextAnimation(), homeOutroAnimation(), testimonialEnvelopeAnimation(), flexGrowAnimation(), shopSlider(), videoPopupAnimation()];
 
   if (window.gsap) {
     const desktop = onDesktop(() => {
+      const benefitsCleanup = careerBenefits();
       const lineCleanup = lineHover();
       const homeCleanup = homeAnimation();
       const footerCleanup = footerEnginePixels();
       const teamCleanup = teamProfilesAnimation();
       const videoMagnetCleanup = videoPlayMagnet();
       const wallCleanup = wallCmsLayout();
-      return () => [wallCleanup, videoMagnetCleanup, teamCleanup, footerCleanup, homeCleanup, lineCleanup].forEach((cleanup) => cleanup && cleanup());
+      return () => [wallCleanup, videoMagnetCleanup, teamCleanup, footerCleanup, homeCleanup, lineCleanup, benefitsCleanup].forEach((cleanup) => cleanup && cleanup());
     });
     cleanups.push(() => desktop.revert());
     const mobile = onMobile(() => {
@@ -844,6 +845,7 @@ function careerBenefits() {
       track.removeEventListener("click", preventDragClick, true);
       root.removeEventListener("load", schedule, true);
       $controls.remove();
+      track.scrollLeft = 0;
       restoreTrack();
     });
   });

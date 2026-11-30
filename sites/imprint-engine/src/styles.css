@@ -50,6 +50,7 @@
   flex-wrap: nowrap;
   align-items: flex-start;
   overflow-x: hidden;
+  overflow-y: hidden;
   scrollbar-width: none;
   touch-action: pan-y;
   cursor: grab;
@@ -150,6 +151,11 @@ input.career-benefits-scrollbar {
 
 @media screen and (max-width: 991px) {
   .career-benefits { --benefit-step: 1.5rem; }
+  .career-benefits-track {
+    overflow: hidden;
+    touch-action: auto;
+    cursor: auto;
+  }
 }
 
 [git-test] {
