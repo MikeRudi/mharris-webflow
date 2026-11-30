@@ -87,7 +87,7 @@ Run `node --test tools/page-tracker/checklist.test.mjs` from the repository root
 after installing dependencies in `tools/page-tracker/public` to verify persistence.
 
 Figma's Design > Dev page is the current design inventory. Entries marked Removed
-remain in the page list as historical records.
+were removed from the local and public page lists on 30 November 2026.
 View design opens a locally saved PNG. Files are organised by group and page under:
 
 `C:/Users/miker/OneDrive/Desktop/Imprint Engine/Figma exports/`

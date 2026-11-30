@@ -2,7 +2,7 @@
   "schemaVersion": 4,
   "id": "imprint-engine",
   "name": "Imprint Engine",
-  "updatedAt": "2026-11-30T09:34:49.186056Z",
+  "updatedAt": "2026-11-30T09:40:23.046103Z",
   "groups": [
     {
       "id": "homepage",
@@ -599,19 +599,6 @@
       "previewUrl": "/designs/6abbde0cb7e6f39d52509bad.webp"
     },
     {
-      "id": "6abbde0cb7e6f39d52509bae",
-      "name": "Solutions by Direct Mail Campaigns",
-      "kind": "page",
-      "groupId": "solutions-use-case",
-      "webflow": "removed",
-      "status": "complete",
-      "desktop": false,
-      "mobile": false,
-      "monti": false,
-      "scott": false,
-      "complete": false
-    },
-    {
       "id": "6abbde0cb7e6f39d52509b61",
       "name": "Solutions by Team",
       "kind": "page",
@@ -948,19 +935,6 @@
       "previewUrl": "/designs/6abbde0cb7e6f39d52509b5d.webp"
     },
     {
-      "id": "6abbde0cb7e6f39d52509b5c",
-      "name": "Solutions by Apparel",
-      "kind": "page",
-      "groupId": "solutions-service",
-      "webflow": "removed",
-      "status": "complete",
-      "desktop": false,
-      "mobile": false,
-      "monti": false,
-      "scott": false,
-      "complete": false
-    },
-    {
       "id": "company-2",
       "name": "How We Work",
       "kind": "page",
@@ -1055,20 +1029,6 @@
       "scott": false,
       "complete": false,
       "previewUrl": "/designs/company-1.webp"
-    },
-    {
-      "id": "company-3",
-      "name": "Team & Culture",
-      "kind": "page",
-      "groupId": "company",
-      "webflow": "removed",
-      "status": "not-started",
-      "figmaFrame": "Company sitemap",
-      "desktop": false,
-      "mobile": false,
-      "monti": false,
-      "scott": false,
-      "complete": false
     },
     {
       "id": "company-6",
