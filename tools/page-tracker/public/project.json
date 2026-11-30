@@ -2,7 +2,7 @@
   "schemaVersion": 4,
   "id": "imprint-engine",
   "name": "Imprint Engine",
-  "updatedAt": "2026-11-30T09:40:23.046103Z",
+  "updatedAt": "2026-11-30T11:06:31.632406Z",
   "groups": [
     {
       "id": "homepage",
@@ -837,6 +837,20 @@
       "scott": false,
       "complete": false,
       "previewUrl": "/designs/6abbde0cb7e6f39d52509b9f.webp"
+    },
+    {
+      "id": "6af29b023406c85a38650ba0",
+      "name": "Solutions by Delivery & Last Mile",
+      "kind": "page",
+      "groupId": "solutions-industry",
+      "webflow": "yes",
+      "status": "polishing",
+      "webflowUrl": "https://imprint-engine-v2.webflow.io/solutions-by-industry/solutions-by-delivery-last-mile",
+      "desktop": false,
+      "mobile": false,
+      "monti": false,
+      "scott": false,
+      "complete": false
     },
     {
       "id": "solutions-service-overview",
