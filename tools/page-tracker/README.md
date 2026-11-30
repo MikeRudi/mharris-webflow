@@ -21,6 +21,11 @@ Each page has five independent checkboxes: **Dev Desktop**, **Dev Mobile**, **Mo
 **Scott**, and **Complete**. Design and Link sit immediately after Page / design. They appear in the table and page dialog and save automatically
 in the project JSON. Design previews and staging links remain beside them.
 All page groups appear in one full-width list, without a sidebar, filters or totals.
+Page groups and rows follow the published top navigation as checked on 30 November
+2026: Homepage, Platform, Solutions (Product, Use Case, Team, Industry, Service),
+Company, Resources and Pricing. Customer pages sit under Resources; pages absent
+from the navigation remain at the end of their group. Page IDs and checklist
+values are preserved when reordering.
 Navigation, CMS collections and References and their records were removed from
 the local Imprint Engine tracker on 24 November 2026.
 Only Michael's explicit final confirmation authorizes checking Complete, Desktop or Mobile.
