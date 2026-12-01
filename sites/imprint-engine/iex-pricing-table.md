@@ -1,4 +1,26 @@
-# IEX Feature Comparison — 19 November 2026
+# IEX Feature Comparison
+
+## V2 update — 1 December 2026
+
+The client replaced the old content with a 31-row Free / Starter / Growth /
+Partnership grid. All categories now use the main four-plan header and the
+same native row layout. The runtime removes the legacy Stores row modifier,
+keeps all four plan cells visible, and hides the unused Basic / Advanced header.
+The existing component and header props remain intact in Webflow.
+
+Eco System retains `final-feature-filter-item="stores"`. Its CMS category may
+be `Eco System`, `Ecosystem` or the legacy `IEX Stores (Add-On)`. The client is
+moving the eight Ecosystem rows from Technology after this code is merged;
+the runtime does not reclassify rows or alter CMS content.
+
+Column hover colours match the published plan-card text/tick colours:
+Free `#7327c9`, Starter `#ff8b00`, Growth `#00a4bd`, Partnership `#5f11ea`.
+Headers and ticks use the accent; body cells use the approved tints:
+Free `#e6d6fe`, Starter `#ffdfbe`, Growth `#c6f6ff`, Partnership `#e2ccff`.
+V2 `text-x` and CMS value hooks are supported for
+tick highlighting. The runtime colour rules live in `src/styles.css`.
+
+## Original import — 19 November 2026
 
 Site: Imprint Engine_PROD / imprint-engine-v2 (`6abbde0cb7e6f39d52509b6c`).
 Page: `/product/plans-pricing` (`6ace1d82727eb32bbd627b6f`).

@@ -107,10 +107,13 @@ Use pinned jsDelivr releases when switching to stable production code.
   While open, the entire player wrapper moves to body to escape transformed
   ancestors, then returns to its original position. Use standalone popup styles.
   Use matching, unique hook values for additional players.
-- IEX Feature Comparison uses native Webflow layout, sticky header and orange
-  highlight styles. Its native Collection List reads 65 rows from IEX Pricing
-  Tables. `featureComparison()` filters categories, switches the Stores header,
-  moves the underline, highlights columns and syncs horizontal scrolling.
+- IEX Feature Comparison uses native Webflow layout and a sticky four-plan header
+  for every category, including Eco System (the existing `stores` filter hook).
+  Its native Collection List reads IEX Pricing Tables. `featureComparison()`
+  filters categories, moves the underline, highlights columns and syncs horizontal
+  scrolling. Runtime hover colours match the plan cards: Free purple, Starter
+  orange, Growth cyan and Partnership violet. Eco System accepts the CMS labels
+  `Eco System`, `Ecosystem` and the legacy `IEX Stores (Add-On)`.
   `featureDetails()` opens the native popup from CMS Feature Details. Empty
   details leave the feature name unlinked, matching the old Stores table.
   See `iex-pricing-table.md` for CMS fields and the source-data audit.

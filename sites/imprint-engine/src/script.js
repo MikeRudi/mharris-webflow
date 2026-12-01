@@ -517,7 +517,7 @@ function featureComparison() {
     support: "Service & Support",
     infrastructure: "Infrastructure",
     technology: "Technology",
-    stores: "IEX Stores (Add-On)",
+    stores: ["Eco System", "Ecosystem", "IEX Stores (Add-On)"],
   };
   const cleanups = [];
   $("[final-feature-table]").each(function () {
@@ -541,18 +541,17 @@ function featureComparison() {
     const $heads = $(header).find("[final-feature-head]");
     const restoreRows = rememberAttributes($rows, ["class", "hidden"]);
     const restoreItems = rememberAttributes($items, ["hidden"]);
-    const $ticks = $cells.find(".text").filter((_, element) => element.textContent.trim() === "✓");
+    const restoreHeads = rememberAttributes($heads, ["class", "hidden"]);
+    const $ticks = $cells.find("[final-feature-value], .text, .text-x")
+      .filter((_, element) => element.textContent.trim() === "✓");
     const restoreCells = rememberAttributes($cells, ["class", "final-feature-column", "hidden"]);
     const restoreTicks = rememberAttributes($ticks, ["class"]);
     $rows.each(function () {
       $(this).children(".final-feature-cell").each((index, cell) => cell.setAttribute("final-feature-column", index));
     });
-    // Stores uses two wider plan columns; layout styles remain native to Webflow.
-    $items.each(function () {
-      const stores = this.getAttribute("final-feature-category") === categories.stores;
-      $(this).find(".final-feature-row").toggleClass("final-feature-stores-row", stores);
-      if (stores) $(this).find('[final-feature-column="2"], [final-feature-column="3"]').prop("hidden", true);
-    });
+    // Every category uses the same four-plan grid, including the former Stores tab.
+    $items.find(".final-feature-row").removeClass("final-feature-stores-row");
+    $items.find("[final-feature-column]").prop("hidden", false);
     const originalClip = body.style.getPropertyValue("clip-path");
     const originalClipPriority = body.style.getPropertyPriority("clip-path");
     let activeColumn = -1, resizeFrame = null, clipFrame = null, lastClip = -1;
@@ -567,11 +566,12 @@ function featureComparison() {
       $filter.addClass("is-active").attr("aria-pressed", "true").append(marker);
       if (state) Flip.from(state, { ...motion.underline, absolute: true });
       if ($items.length) {
-        const key = $filter.attr("final-feature-filter-item"), category = categories[key];
-        const stores = key === "stores";
-        $items.each(function () { this.hidden = this.getAttribute("final-feature-category") !== category; });
+        const key = $filter.attr("final-feature-filter-item");
+        const category = categories[key];
+        const labels = Array.isArray(category) ? category : [category];
+        $items.each(function () { this.hidden = !labels.includes(this.getAttribute("final-feature-category")); });
         $heads.each(function () {
-          this.hidden = (this.getAttribute("final-feature-head") === "stores") !== stores;
+          this.hidden = Boolean(this.getAttribute("final-feature-head"));
           $(this).removeClass("final-feature-inactive");
         });
         highlight(-1);
@@ -638,7 +638,7 @@ function featureComparison() {
       else body.style.removeProperty("clip-path");
       if (window.Flip) Flip.killFlipsOf(marker);
       markerParent.insertBefore(marker, markerNext && markerNext.parentNode === markerParent ? markerNext : null);
-      restoreFilters(); restoreMarker(); restoreRows(); restoreItems(); restoreCells(); restoreTicks();
+      restoreFilters(); restoreMarker(); restoreRows(); restoreItems(); restoreHeads(); restoreCells(); restoreTicks();
       addedHooks.forEach(([element, name]) => element.removeAttribute(name));
     });
   });

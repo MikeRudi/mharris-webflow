@@ -35,6 +35,34 @@
 [final-feature-modal]:not([open]) { display: none !important; }
 [final-feature-modal]::backdrop { background: transparent; }
 
+/* Plan hover colours match the approved plan-card palette. */
+[final-feature-table] [final-feature-column="0"] {
+  --feature-plan-colour: #7327c9;
+  --feature-plan-tint: #e6d6fe;
+}
+[final-feature-table] [final-feature-column="1"] {
+  --feature-plan-colour: #ff8b00;
+  --feature-plan-tint: #ffdfbe;
+}
+[final-feature-table] [final-feature-column="2"] {
+  --feature-plan-colour: #00a4bd;
+  --feature-plan-tint: #c6f6ff;
+}
+[final-feature-table] [final-feature-column="3"] {
+  --feature-plan-colour: #5f11ea;
+  --feature-plan-tint: #e2ccff;
+}
+
+[final-feature-table] [final-feature-column].final-feature-column-active {
+  background-color: var(--feature-plan-tint);
+}
+[final-feature-table] [final-feature-column].final-feature-heading-active {
+  background-color: var(--feature-plan-colour);
+}
+[final-feature-table] [final-feature-column] .final-feature-tick-active {
+  color: var(--feature-plan-colour);
+}
+
 [faq-category] { border-bottom: 1px solid transparent; }
 [faq-category].is-active { border-bottom-color: currentColor; }
 
