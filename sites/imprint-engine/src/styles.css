@@ -242,15 +242,9 @@ input.career-benefits-scrollbar {
     margin-top: -100lvh;
   }
 
-  /* Fit scene copy against the smallest viewport; backgrounds still fill 100lvh. */
+  /* Keep the opening buttons within the screen with browser chrome visible. */
   [lander-wrap] [home-start-up]:not([home-resting]) {
     top: clamp(6.5rem, calc(100svh - var(--home-intro-content-height, 28rem) - 1.5rem), 16.5rem);
-  }
-  [lander-wrap] [home-second-up] {
-    top: clamp(6.5rem, calc(100svh - var(--home-second-height, 25rem) - 2rem), 26.375rem);
-  }
-  [lander-wrap] [home-third-up] {
-    top: clamp(6.5rem, calc(100svh - var(--home-third-height, 25rem) - 2rem), 30.5rem);
   }
 
   .home-mobile-gradient-states,
