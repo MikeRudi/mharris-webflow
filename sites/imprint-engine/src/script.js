@@ -1352,11 +1352,12 @@ function homeAnimation() {
     finish.start = 0.3955;
     Object.assign(finish.clip, { duration: 0.213, ease: "none" });
     Object.assign(finish.textLeave, { duration: 0.07 });
-    Object.assign(finish.drop, { start: "clip+=0.075", duration: 0.105 });
+    const handoff = finish.textLeave.duration * 0.7;
+    Object.assign(finish.drop, { start: `textLeave+=${handoff}`, duration: 0.105 });
     Object.assign(finish.leftBracket, { clipProgress: 0.38, duration: 0.07 });
     Object.assign(finish.rightBracket, { start: "leftBracket+=0.02", duration: 0.07 });
-    Object.assign(finish.layerFade, { start: "clip", duration: 0.1, ease: "none" });
-    Object.assign(finish.content, { start: "clip+=0.09", duration: 0.123 });
+    Object.assign(finish.layerFade, { start: "clip", duration: finish.textLeave.duration, ease: "none" });
+    Object.assign(finish.content, { start: `textLeave+=${handoff}`, duration: finish.clip.duration - handoff });
   }
   // FINAL RIPPLE — triggered by scroll, but durations/staggers here are seconds.
   const homeEndRipple = {
@@ -2068,7 +2069,7 @@ function homeAnimation() {
     gsap.set('[home-final-drop-blur]', { attr: { stdDeviation: homeMotion.dropColours.sharpen.blur } });
     gsap.set('[home-drop-purple-base], [home-drop-colors]', { opacity: 1 });
     gsap.set('[home-drop-circle]', { x: 0, opacity: 1 });
-    gsap.set('[home-end-target-svg]', { scale: 1 });
+    gsap.set('[home-end-target-svg]', { scale: 1, autoAlpha: 0 });
   }
 
   // BUILD THE SCRUB SEQUENCE — timing stays in homeMotion above.
@@ -2082,7 +2083,7 @@ function homeAnimation() {
       const staticStar = groupName === "home-finish" && (name.startsWith("star") || name === "blur");
       const staticRipple = groupName === "home-end-ripple" && name === "expand";
       if (staticGradient || staticStar || staticRipple) { targets = {}; from = {}; to = {}; }
-      if (groupName === "home-finish" && name === "drop") { from = { opacity: 0 }; to = { opacity: 1 }; }
+      if (groupName === "home-finish" && name === "drop") { from = { autoAlpha: 0 }; to = { autoAlpha: 1 }; }
     }
     if (!targets || (typeof targets.length === "number" && !targets.length)) {
       // Keep the timing labels even when an optional piece of artwork is absent.
