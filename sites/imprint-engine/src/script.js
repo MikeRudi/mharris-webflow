@@ -1144,7 +1144,6 @@ function homeAnimation() {
   // All mobile measurements are rem; native Webflow styles consume these values.
   const homeMobile = {
     enabled: window.matchMedia("(max-width: 991px)").matches,
-    scroll: { enabled: true, maxSpeedRemPerSecond: 55, maxAheadRem: 24, settleSeconds: 0.16 },
     viewport: { refreshDelaySeconds: 0.15 },
     introHeightRem: 62.625,
     logoTopRem: 40.625,
@@ -2303,8 +2302,6 @@ function homeAnimation() {
     },
   });
   homeScrubClock.progress(homeScrollTrigger.progress);
-  const restoreHomeScrollSpeed = homeMobile.enabled && homeMobile.scroll.enabled
-    ? limitHomeScrollSpeed(homeScrollTrigger, homeMobile.scroll) : null;
   syncHomeRestingActivity();
   let homeViewportFrame = null, homeViewportTimer = null;
   let homeViewportSize = `${homeScreenElement.offsetWidth}:${homeScreenElement.offsetHeight}`;
@@ -2374,7 +2371,6 @@ function homeAnimation() {
       homeLoadScrollLocked = false;
     }
 
-    if (restoreHomeScrollSpeed) restoreHomeScrollSpeed();
     homeViewportObserver?.disconnect();
     if (homeViewportFrame !== null) cancelAnimationFrame(homeViewportFrame);
     clearTimeout(homeViewportTimer);
@@ -2440,67 +2436,6 @@ function homeAnimation() {
         clearProps: "transform,opacity,visibility,will-change",
       }
     );
-  };
-}
-
-function limitHomeScrollSpeed(trigger, controls) {
-  const lenis = window.lenis;
-  if (!lenis) return null;
-  const previousVirtualScroll = lenis.options.virtualScroll;
-  const previousSyncTouch = lenis.options.syncTouch;
-  // Keep touch inertia in the same controller so it cannot bypass the cap after finger-up.
-  lenis.options.syncTouch = true;
-  let cappedScroll = false;
-
-  function virtualScroll(data) {
-    if (previousVirtualScroll?.(data) === false) return false;
-    const { deltaX, deltaY, event } = data;
-    if (event.ctrlKey || event.lenisStopPropagation || lenis.isStopped || lenis.isLocked) return;
-    const touch = event.type.startsWith("touch");
-    if (touch && event.touches?.length > 1) return false;
-    if (touch && Math.abs(deltaX) > Math.abs(deltaY)) return false;
-    if (!deltaY || !event.cancelable) return;
-    const path = event.composedPath();
-    if (path.some(node => node.hasAttribute?.("data-lenis-prevent") ||
-      node.hasAttribute?.("data-lenis-prevent-vertical") ||
-      node.hasAttribute?.(touch ? "data-lenis-prevent-touch" : "data-lenis-prevent-wheel") ||
-      lenis.options.prevent?.(node))) return;
-
-    const position = lenis.actualScroll;
-    const delta = touch && event.type === "touchend"
-      ? Math.sign(deltaY) * Math.abs(lenis.velocity) ** lenis.options.touchInertiaExponent : deltaY;
-    const pending = lenis.targetScroll - position;
-    const requested = (pending * delta < 0 ? position : lenis.targetScroll) + delta;
-    const start = Math.max(0, trigger.trigger.getBoundingClientRect().top + position);
-    const end = trigger.end;
-    // Include gestures approaching the lander from either side, including touch inertia.
-    const crossesLander = delta > 0 ? position < end && requested > start
-      : delta < 0 && position > start && requested < end;
-    if (!crossesLander) { cappedScroll = false; return; }
-
-    event.preventDefault();
-    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
-    const maxAhead = controls.maxAheadRem * rem;
-    const target = Math.max(0, Math.min(lenis.limit,
-      Math.max(position - maxAhead, Math.min(position + maxAhead, requested))));
-    const distance = Math.abs(target - position);
-    cappedScroll = true;
-    lenis.scrollTo(target, {
-      programmatic: false,
-      lerp: 0,
-      // power1.out has a peak slope of 2: account for it to enforce the speed limit.
-      duration: Math.max(controls.settleSeconds, 2 * distance / (controls.maxSpeedRemPerSecond * rem)),
-      easing: t => 1 - (1 - t) ** 2,
-      onComplete: () => { cappedScroll = false; },
-    });
-    return false;
-  }
-
-  lenis.options.virtualScroll = virtualScroll;
-  return () => {
-    if (cappedScroll && !lenis.isStopped) lenis.scrollTo(lenis.actualScroll, { immediate: true });
-    if (lenis.options.virtualScroll === virtualScroll) lenis.options.virtualScroll = previousVirtualScroll;
-    lenis.options.syncTouch = previousSyncTouch;
   };
 }
 
@@ -3586,13 +3521,12 @@ function dropTextAnimation() {
 
 function homeOutroAnimation() {
   if (!window.gsap || !window.ScrollTrigger) return null;
-  // Desktop uses fractions of the sticky scroll; mobile uses a short timed crossfade.
+  // Both timelines follow the native sticky section; durations are scroll fractions.
   const motion = {
     mobile: {
-      trigger: { visibleAmount: 0.5 },
-      layout: { topRem: 6.5, bottomRem: 2.5, gapRem: 2 },
-      background: { start: 0, duration: 0.65, ease: "power1.inOut" },
-      drop: { start: 0.1, duration: 0.45, ease: "power1.inOut" },
+      background: { start: 0.15, duration: 0.6, ease: "power1.in" },
+      drop: { start: 0.15, duration: 0.4, ease: "power1.in" },
+      hold: { start: 0.75, duration: 0.25 },
     },
     scroll: { viewportDistance: 0.5 },
     brackets: { start: 0.02, duration: 0.16, distance: 1.2, ease: "power1.in" },
@@ -3621,41 +3555,29 @@ function homeOutroAnimation() {
       const restore = rememberAttributes($(section).add(layout).add(dark).add(gradient).add(line)
         .add(left).add(right).add(droplet).add(rings).add(copy).add(artwork), ["style"]);
       if (mobile && artwork && copy) {
-        // Content determines height; browser chrome cannot reposition this scene.
-        const spacing = motion.mobile.layout;
-        gsap.set(section, { height: "auto", minHeight: 0 });
-        gsap.set(layout, { position: "relative", top: 0, height: "auto", minHeight: 0,
-          display: "flex", flexDirection: "column", justifyContent: "flex-start",
-          rowGap: `${spacing.gapRem}rem`, paddingTop: `${spacing.topRem}rem`, paddingBottom: `${spacing.bottomRem}rem` });
-        gsap.set(copy, { position: "relative", top: "auto", left: "auto", right: "auto" });
-        gsap.set(artwork, { position: "relative", top: "auto", left: "auto", marginTop: 0, transform: "none" });
-        // Both versions of the drop share the same centre, independent of text wrapping.
-        const gradientParent = gradient.parentNode, gradientNext = gradient.nextSibling;
-        artwork.appendChild(gradient);
-        gsap.set(gradient, { marginTop: 0, autoAlpha: 0 });
+        // Webflow owns the sticky frame, scroll runway, artwork and button positions.
+        gsap.set(gradient, { autoAlpha: 0 });
         gsap.set(dark, { opacity: 0, clipPath: "none" });
         gsap.set($(line).add(rings), { autoAlpha: 0 });
         const fade = motion.mobile.background, drop = motion.mobile.drop;
         const timeline = gsap.timeline({ paused: true })
           .to(dark, { opacity: 1, duration: fade.duration, ease: fade.ease }, fade.start)
           .to($(left).add(right).add(droplet), { autoAlpha: 0, duration: drop.duration, ease: drop.ease }, drop.start)
-          .to(gradient, { autoAlpha: 1, duration: drop.duration, ease: drop.ease }, drop.start);
-        timeline.to(copy, { color: "#ffffff", duration: fade.duration, ease: fade.ease }, fade.start);
-        let observer;
-        if (reduced || !window.IntersectionObserver) timeline.progress(1);
-        else {
-          observer = new IntersectionObserver(entries => {
-            if (!entries.some(entry => entry.isIntersecting && entry.intersectionRatio >= motion.mobile.trigger.visibleAmount)) return;
-            timeline.play();
-            observer.disconnect();
-          }, { threshold: motion.mobile.trigger.visibleAmount });
-          observer.observe(artwork);
+          .to(gradient, { autoAlpha: 1, duration: drop.duration, ease: drop.ease }, drop.start)
+          .to(copy, { color: "#ffffff", duration: fade.duration, ease: fade.ease }, fade.start)
+          .to(dark, { opacity: 1, duration: motion.mobile.hold.duration, ease: "none" }, motion.mobile.hold.start);
+        let trigger;
+        if (reduced) {
+          gsap.set(section, { height: "100dvh" });
+          gsap.set(layout, { position: "relative" });
+          timeline.progress(1);
+        } else {
+          trigger = ScrollTrigger.create({
+            trigger: section, start: "top top", end: "bottom bottom",
+            animation: timeline, scrub: true, invalidateOnRefresh: true,
+          });
         }
-        cleanups.push(() => {
-          observer?.disconnect(); timeline.kill();
-          gradientParent.insertBefore(gradient, gradientNext);
-          restore();
-        });
+        cleanups.push(() => { trigger?.kill(); timeline.kill(); restore(); });
         return;
       }
       const clip = { progress: 0 };

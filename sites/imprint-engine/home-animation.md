@@ -61,13 +61,20 @@ finish: {
 
 ## Mobile scroll speed
 
-`homeMobile.scroll` at the top of `homeAnimation()` controls the mobile/tablet
-scroll cap. `maxSpeedRemPerSecond` defaults to `55` (880px/s at a 16px root).
-`maxAheadRem: 24` limits queued movement from a hard swipe; `settleSeconds: 0.16`
-softens short movements. The controller uses `power1.out`, accounting for its
-peak speed, and includes release inertia. It leaves scrolling outside the
-lander uncapped and restores the original touch settings at the desktop breakpoint.
-Set `enabled: false` to disable it. The scroll timeline remains directly scrubbed.
+The mobile/tablet lander no longer caps scroll speed or queued movement.
+The former `homeMobile.scroll` controls and `limitHomeScrollSpeed()` controller
+were removed on 1 December 2026. Touch scrolling uses the normal site setup;
+the hero timeline remains directly scrubbed.
+
+## Mobile outro
+
+`homeOutroAnimation()` uses the native Webflow sticky layout and section height.
+Its mobile timeline scrubs from `top top` to `bottom bottom`: the first 15% stays
+light, the background fades to black through 75%, and the final 25% holds black
+before the sticky frame releases. Scrolling back reverses the transition.
+The existing drop crossfade follows that same scroll range. Artwork and button
+positions remain authored in Webflow; the runtime does not move their elements.
+Reduced motion shows the finished state without the sticky scroll sequence.
 
 ## Starting choreography
 
