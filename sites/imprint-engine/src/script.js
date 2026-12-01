@@ -52,6 +52,9 @@ function initSite() {
     compareDropAnimation(), compareGradientAnimation(), dropTextAnimation(), homeOutroAnimation(), testimonialEnvelopeAnimation(), flexGrowAnimation(), shopSlider(), videoPopupAnimation()];
 
   if (window.gsap) {
+    // Navigation changes layout earlier than the rest of the site.
+    const navigation = gsap.matchMedia().add("(max-width: 1150px)", mobileNavigation);
+    cleanups.push(() => navigation.revert());
     const desktop = onDesktop(() => {
       const benefitsCleanup = careerBenefits();
       const lineCleanup = lineHover();
@@ -64,12 +67,11 @@ function initSite() {
     });
     cleanups.push(() => desktop.revert());
     const mobile = onMobile(() => {
-      const navigationCleanup = mobileNavigation();
       const homeCleanup = homeAnimation();
       const detailsCleanup = mobileHomepageDetails();
       const headerCleanup = mobileSolutionHeaderArt();
       const teamCleanup = teamProfilesAnimation();
-      return () => [teamCleanup, headerCleanup, detailsCleanup, homeCleanup, navigationCleanup].forEach((cleanup) => cleanup && cleanup());
+      return () => [teamCleanup, headerCleanup, detailsCleanup, homeCleanup].forEach((cleanup) => cleanup && cleanup());
     });
     cleanups.push(() => mobile.revert());
   }
@@ -3803,7 +3805,7 @@ function navigationDropdowns() {
     open: { backgroundColor: "#ffffff", color: "#111111", radius: "2rem" },
   };
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const desktopMenu = window.matchMedia("(min-width: 992px)");
+  const desktopMenu = window.matchMedia("(min-width: 1151px)");
   const cleanups = [];
 
   $roots.each(function (index) {
@@ -3904,10 +3906,13 @@ function navigationDropdowns() {
     $plainLinks.on(`pointerenter${ns} focusin${ns}`, () => close());
     $(document).on(`pointerdown${ns}`, event => { if (!root.contains(event.target)) close(); });
     $root.on(`nav:close${ns}`, () => close());
+    const breakpointChanged = () => close();
+    desktopMenu.addEventListener("change", breakpointChanged);
     $(window).on(`scroll${ns}`, () => { if (desktopMenu.matches) close(); })
       .on(`resize${ns}`, () => { if (desktopMenu.matches) close(); });
     cleanups.push(() => {
       cancelLeave();
+      desktopMenu.removeEventListener("change", breakpointChanged);
       gsap.killTweensOf($panels);
       $triggers.add($root).add($plainLinks).add($root.find("[nav-login-placeholder]")).off(ns);
       $(document).add(window).off(ns);
@@ -3923,7 +3928,7 @@ function navigationSearch() {
     field: { width: "8rem", duration: 0.25, ease: "power1.inOut" },
     panel: { duration: 0.2, ease: "power1.in", y: -6 },
   };
-  const mobile = window.matchMedia("(max-width: 991px)");
+  const mobile = window.matchMedia("(max-width: 1150px)");
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
   const cleanups = [];
   $("[nav-menu-root]").each(function (index) {

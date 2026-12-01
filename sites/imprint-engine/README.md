@@ -17,6 +17,12 @@ Use pinned jsDelivr releases when switching to stable production code.
 
 ## Notes
 
+- Navigation uses its own breakpoint: mobile through 1150px, desktop from 1151px.
+  `src/styles.css` extends the native tablet nav styles into 992–1150px, while
+  `src/script.js` uses the same cutoff for menu initialization, dropdowns and
+  search. Other site breakpoints stay at 991/992px. Future native tablet nav
+  style changes should also be reflected in the extension rules.
+
 - All three Accordion 01 components have ten Item groups. A blank Label hides
   that item's selector and reveal on the published site through `accordionLabels()`.
   New items start with empty content. No separate Show Item toggle is needed.
