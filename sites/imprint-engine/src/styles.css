@@ -234,6 +234,12 @@ input.career-benefits-scrollbar {
 }
 
 @media screen and (max-width: 991px) {
+  /* Match the hero's cached viewport height instead of following browser chrome. */
+  [lander-wrap] [layout-end] {
+    height: var(--home-screen-height, 100svh);
+    margin-top: calc(0px - var(--home-screen-height, 100svh));
+  }
+
   /* An optional mobile image uses the same header and content props. */
   [header-desktop-image]:has(+ [header-mobile-image]:not(.w-condition-invisible)) {
     display: none;

@@ -1179,9 +1179,17 @@ function homeAnimation() {
   const homeAuthoredHeight = homeScrollElement.style.getPropertyValue("height");
   const homeAuthoredHeightPriority = homeScrollElement.style.getPropertyPriority("height");
   const restoreHomeScrollLayout = rememberAttributes($(homeScrollElement), ["style"]);
-  // Webflow's 100dvh scene follows browser chrome without shrinking for the keyboard.
-  const homeViewportHeight = () => homeMobile.enabled
-    ? homeScreenElement.offsetHeight : document.documentElement.clientHeight;
+  // Keep the load-time mobile height while browser chrome or the keyboard changes.
+  let homeViewportWidth = window.innerWidth;
+  let homeMobileViewportHeight = window.innerHeight;
+  function homeViewportHeight() {
+    if (!homeMobile.enabled) return document.documentElement.clientHeight;
+    if (window.innerWidth !== homeViewportWidth) {
+      homeViewportWidth = window.innerWidth;
+      homeMobileViewportHeight = window.innerHeight;
+    }
+    return homeMobileViewportHeight;
+  }
   const $homeCopy = $(homeRoot).find("[home-mobile-copy]");
   const restoreHomeCopy = rememberAttributes($homeCopy, ["text-ch"]);
   const restoreHomeViewport = rememberAttributes($(homeRoot), ["style"]);
@@ -2304,13 +2312,13 @@ function homeAnimation() {
   homeScrubClock.progress(homeScrollTrigger.progress);
   syncHomeRestingActivity();
   let homeViewportFrame = null, homeViewportTimer = null;
-  let homeViewportSize = `${homeScreenElement.offsetWidth}:${homeScreenElement.offsetHeight}`;
-  function queueHomeViewportRefresh(force = false) {
+  let homeViewportSize = window.innerWidth;
+  function queueHomeViewportRefresh() {
     if (!homeMobile.enabled || homeRestingIsDestroyed || homeViewportFrame !== null) return;
     if (document.querySelector("[nav-menu-root].is-mobile-open") ||
       Math.abs((window.visualViewport?.scale || 1) - 1) > 0.01) return;
-    const size = `${homeScreenElement.offsetWidth}:${homeScreenElement.offsetHeight}`;
-    if (!force && size === homeViewportSize) return;
+    const size = window.innerWidth;
+    if (size === homeViewportSize) return;
     homeViewportSize = size;
     homeViewportFrame = requestAnimationFrame(() => {
       homeViewportFrame = null;
@@ -2325,12 +2333,12 @@ function homeAnimation() {
       }, homeMobile.viewport.refreshDelaySeconds * 1000);
     });
   }
-  // Observe the CSS viewport box: ordinary scrolling and keyboard/pinch changes need no refresh.
+  // Refresh only for width changes, including portrait/landscape rotation.
   const homeViewportObserver = homeMobile.enabled && window.ResizeObserver
     ? new ResizeObserver(() => queueHomeViewportRefresh()) : null;
   homeViewportObserver?.observe(homeScreenElement, { box: "border-box" });
   if (homeMobile.enabled) $(window).on("pageshow.homeViewport home:viewportchange.homeViewport",
-    () => queueHomeViewportRefresh(true));
+    queueHomeViewportRefresh);
   if (homeMobile.enabled && document.fonts) {
     document.fonts.ready.then(() => {
       if (!homeRestingIsDestroyed) { measureHomeViewport(); homeScrollTrigger.refresh(); }
