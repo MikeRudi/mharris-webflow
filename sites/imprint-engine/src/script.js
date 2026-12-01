@@ -1171,6 +1171,10 @@ function homeAnimation() {
       centerIntro: true,
       logoBottomRem: 2,
     },
+    gradient: {
+      pool: { start: "secondScene.reveal", duration: 0.05, ease: "power1.in" },
+      drop: { start: "drop.appear", duration: 0.055, ease: "power1.in" },
+    },
     dropWidthRem: 3.25,
   };
   const homeRoot = $("[lander-wrap]").first()[0];
@@ -1179,17 +1183,9 @@ function homeAnimation() {
   const homeAuthoredHeight = homeScrollElement.style.getPropertyValue("height");
   const homeAuthoredHeightPriority = homeScrollElement.style.getPropertyPriority("height");
   const restoreHomeScrollLayout = rememberAttributes($(homeScrollElement), ["style"]);
-  // Keep the load-time mobile height while browser chrome or the keyboard changes.
-  let homeViewportWidth = window.innerWidth;
-  let homeMobileViewportHeight = window.innerHeight;
-  function homeViewportHeight() {
-    if (!homeMobile.enabled) return document.documentElement.clientHeight;
-    if (window.innerWidth !== homeViewportWidth) {
-      homeViewportWidth = window.innerWidth;
-      homeMobileViewportHeight = window.innerHeight;
-    }
-    return homeMobileViewportHeight;
-  }
+  // The CSS scene uses the stable large viewport, covering collapsed browser chrome.
+  const homeViewportHeight = () => homeMobile.enabled
+    ? homeScreenElement.offsetHeight : document.documentElement.clientHeight;
   const $homeCopy = $(homeRoot).find("[home-mobile-copy]");
   const restoreHomeCopy = rememberAttributes($homeCopy, ["text-ch"]);
   const restoreHomeViewport = rememberAttributes($(homeRoot), ["style"]);
@@ -2046,10 +2042,32 @@ function homeAnimation() {
     .to($homeLogos, { y: 0, duration: homeEntrance.logosMove.duration, ease: homeEntrance.logosMove.ease, stagger: homeEntrance.logosMove.stagger }, homeEntrance.logosMove.start)
     .to($homeLogos, { autoAlpha: 1, duration: homeEntrance.logosFade.duration, ease: homeEntrance.logosFade.ease, stagger: homeEntrance.logosFade.stagger }, homeEntrance.logosFade.start);
 
+  let $mobileGradientStates = $();
+  if (homeMobile.enabled) {
+    $mobileGradientStates = $('<div class="home-mobile-gradient-states" aria-hidden="true"><div class="home-mobile-gradient-intro"></div><div class="home-mobile-gradient-pool"></div></div>')
+      .insertBefore($homeArtwork);
+    gsap.set($gradientPieces, { opacity: 0 });
+    gsap.set('[home-gradient-drop="2"]', { attr: { transform: finalGradientDropTransform } });
+    gsap.set('[home-gradient-drops]', { y: homeMotion.drop.land.y });
+    gsap.set('[home-final-drop-blur]', { attr: { stdDeviation: homeMotion.dropColours.sharpen.blur } });
+    gsap.set('[home-drop-purple-base], [home-drop-colors]', { opacity: 1 });
+    gsap.set('[home-drop-circle]', { x: 0, opacity: 1 });
+    gsap.set('[home-end-target-svg]', { scale: 1 });
+  }
+
   // BUILD THE SCRUB SEQUENCE — timing stays in homeMotion above.
   const homeTimeline = gsap.timeline({ paused: true, id: "home-sequence" });
 
   function addHomeStep(group, name, targets, from, to, timing) {
+    // Keep the shared timing labels, but do not animate mobile gradient geometry.
+    if (homeMobile.enabled) {
+      const groupName = group.vars.id;
+      const staticGradient = ["home-gradientDots", "home-drop", "home-dropColours", "home-landingRipple"].includes(groupName);
+      const staticStar = groupName === "home-finish" && (name.startsWith("star") || name === "blur");
+      const staticRipple = groupName === "home-end-ripple" && name === "expand";
+      if (staticGradient || staticStar || staticRipple) { targets = {}; from = {}; to = {}; }
+      if (groupName === "home-finish" && name === "drop") { from = { opacity: 0 }; to = { opacity: 1 }; }
+    }
     if (!targets || (typeof targets.length === "number" && !targets.length)) {
       // Keep the timing labels even when an optional piece of artwork is absent.
       targets = {};
@@ -2206,6 +2224,18 @@ function homeAnimation() {
     addHomeStep(group, "content", $homeEndContent, { opacity: 0 }, { opacity: 1 }, motion.content);
   });
 
+  if (homeMobile.enabled) {
+    // Three fixed states: bottom glow, soft colour pool, then the finished drop.
+    const intro = $mobileGradientStates.find(".home-mobile-gradient-intro");
+    const pool = $mobileGradientStates.find(".home-mobile-gradient-pool");
+    const poolMotion = homeMobile.gradient.pool, dropMotion = homeMobile.gradient.drop;
+    homeTimeline.to(intro, { opacity: 0, duration: poolMotion.duration, ease: poolMotion.ease }, poolMotion.start)
+      .fromTo(pool, { opacity: 0 }, { opacity: 1, duration: poolMotion.duration, ease: poolMotion.ease, immediateRender: false }, poolMotion.start)
+      .to(pool, { opacity: 0, duration: dropMotion.duration, ease: dropMotion.ease }, dropMotion.start)
+      .fromTo('[home-gradient-drop="2"]', { opacity: 0 }, { opacity: 1, duration: dropMotion.duration, ease: dropMotion.ease, immediateRender: false }, dropMotion.start);
+    gsap.set("[home-end-ripple]", { scale: 1 });
+  }
+
   // 11 — Play independently after the clipped layer fades; reset before that threshold.
   const homeRippleTimeline = gsap.timeline({ paused: true, id: "home-end-ripple" });
   const $endRings = $("[home-end-ripple]");
@@ -2233,7 +2263,7 @@ function homeAnimation() {
       homeRippleStarted = false;
       homeRippleTimeline.pause(0);
     }
-    if (homeTimeline.time() >= homeTimeline.labels["gradientDots.spin"]) moveGradientDots();
+    if (!homeMobile.enabled && homeTimeline.time() >= homeTimeline.labels["gradientDots.spin"]) moveGradientDots();
     if (homeMobile.enabled) return;
     // A backdrop blur inside the changing clip forces costly backdrop recaptures.
     // Switch it off just before the wipe; retain the nav's authored colour and border.
@@ -2304,20 +2334,24 @@ function homeAnimation() {
       renderHomeRestingSphere();
       measureHomeClip();
       const progress = homeFinalDropTween.progress();
-      homeFinalDropTween.invalidate();
-      if (homeTimeline.time() >= homeTimeline.labels["drop.resize"]) homeFinalDropTween.progress(progress, true);
+      if (homeMobile.enabled) {
+        gsap.set('[home-gradient-drop="2"]', { attr: { transform: finalGradientDropTransform } });
+      } else {
+        homeFinalDropTween.invalidate();
+        if (homeTimeline.time() >= homeTimeline.labels["drop.resize"]) homeFinalDropTween.progress(progress, true);
+      }
       renderHomeScrollGeometry();
     },
   });
   homeScrubClock.progress(homeScrollTrigger.progress);
   syncHomeRestingActivity();
   let homeViewportFrame = null, homeViewportTimer = null;
-  let homeViewportSize = window.innerWidth;
+  let homeViewportSize = `${homeScreenElement.offsetWidth}:${homeScreenElement.offsetHeight}`;
   function queueHomeViewportRefresh() {
     if (!homeMobile.enabled || homeRestingIsDestroyed || homeViewportFrame !== null) return;
     if (document.querySelector("[nav-menu-root].is-mobile-open") ||
       Math.abs((window.visualViewport?.scale || 1) - 1) > 0.01) return;
-    const size = window.innerWidth;
+    const size = `${homeScreenElement.offsetWidth}:${homeScreenElement.offsetHeight}`;
     if (size === homeViewportSize) return;
     homeViewportSize = size;
     homeViewportFrame = requestAnimationFrame(() => {
@@ -2333,7 +2367,7 @@ function homeAnimation() {
       }, homeMobile.viewport.refreshDelaySeconds * 1000);
     });
   }
-  // Refresh only for width changes, including portrait/landscape rotation.
+  // The large viewport is stable across browser-bar changes; refresh for real resizing.
   const homeViewportObserver = homeMobile.enabled && window.ResizeObserver
     ? new ResizeObserver(() => queueHomeViewportRefresh()) : null;
   homeViewportObserver?.observe(homeScreenElement, { box: "border-box" });
@@ -2388,6 +2422,7 @@ function homeAnimation() {
     homeScrubClock.kill();
     homeTimeline.kill();
     homeRippleTimeline.kill();
+    $mobileGradientStates.remove();
     restoreHomeScrollLayout();
     restoreHomeEndLayout();
     restoreHomeViewport();

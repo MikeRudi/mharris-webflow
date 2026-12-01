@@ -164,11 +164,13 @@ The homepage uses one original Accordion 01 - Single and one original Teams
 component at every breakpoint, preserving their props and instance overrides.
 The separate mobile copies and their responsive wrappers were removed on
 21 October. Adapt components internally; do not duplicate them for mobile.
-Mobile dimensions use rem. The lander captures viewport height on load and keeps
-its scene height, overlap and animation framing fixed during browser-bar or
-keyboard height changes. A genuine width change, including rotation, captures
-the new viewport height and refreshes the scrub range. The mobile menu still
-uses the visible dynamic viewport independently.
+Mobile dimensions use rem. The lander uses the stable large viewport (`100lvh`)
+for its scene height and overlap, so it fills the screen when browser chrome
+collapses without locking in the smaller visible height. Only actual large-
+viewport resizing refreshes framing. The menu uses the dynamic viewport independently.
+Mobile gradients use three fixed states: a bottom glow, a soft colour pool and
+the finished drop. They crossfade on the existing scroll clock; gradient orbit,
+shape morphing, drop travel/scale and blur animation remain desktop-only.
 On mobile/tablet, the final transition fades the hero instead of animating its
 clip path; desktop keeps the wipe. Timing remains in `homeMotion.finish.clip`.
 

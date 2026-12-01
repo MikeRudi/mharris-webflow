@@ -234,10 +234,29 @@ input.career-benefits-scrollbar {
 }
 
 @media screen and (max-width: 991px) {
-  /* Match the hero's cached viewport height instead of following browser chrome. */
+  /* Cover the screen with browser chrome collapsed, without resizing on each swipe. */
   [lander-wrap] [layout-end] {
-    height: var(--home-screen-height, 100svh);
-    margin-top: calc(0px - var(--home-screen-height, 100svh));
+    height: 100vh;
+    height: 100lvh;
+    margin-top: -100vh;
+    margin-top: -100lvh;
+  }
+
+  .home-mobile-gradient-states,
+  .home-mobile-gradient-intro,
+  .home-mobile-gradient-pool {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .home-mobile-gradient-intro {
+    background: radial-gradient(ellipse 120% 28% at 50% 85%, #5f11ea 0%, #2a6ff2 35%, #00dcfa 53%, transparent 75%);
+  }
+  .home-mobile-gradient-pool {
+    opacity: 0;
+    background:
+      radial-gradient(ellipse 75% 22% at 35% 60%, #5f249fcc, transparent 75%),
+      radial-gradient(ellipse 75% 22% at 65% 65%, #2a6ff2b3, transparent 75%);
   }
 
   /* An optional mobile image uses the same header and content props. */
