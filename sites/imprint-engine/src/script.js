@@ -1343,6 +1343,18 @@ function homeAnimation() {
       content: { start: "leftBracket", duration: 0.038, ease: "power1.in" },
     },
   };
+  if (homeMobile.enabled) {
+    // Spread the mobile finale over 65–100% of the existing 0.6085 scroll clock.
+    const finish = homeMotion.finish;
+    finish.start = 0.3955;
+    Object.assign(finish.clip, { duration: 0.213, ease: "none" });
+    Object.assign(finish.textLeave, { duration: 0.16 });
+    Object.assign(finish.drop, { start: "clip+=0.025", duration: 0.14 });
+    Object.assign(finish.leftBracket, { clipProgress: 0.12, duration: 0.08 });
+    Object.assign(finish.rightBracket, { start: "leftBracket+=0.025", duration: 0.08 });
+    Object.assign(finish.layerFade, { start: "clip", duration: 0.17, ease: "none" });
+    Object.assign(finish.content, { start: "clip+=0.045", duration: 0.15 });
+  }
   // FINAL RIPPLE — triggered by scroll, but durations/staggers here are seconds.
   const homeEndRipple = {
     start: "finish.layerFade:end",
