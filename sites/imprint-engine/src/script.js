@@ -2213,8 +2213,11 @@ function homeAnimation() {
       ...motion.draw,
       duration: homeMotion.finish.start + homeMotion.finish.lineArrival - homeTimeline.labels[homeMotion.line.start],
     } : motion.draw;
+    // The mobile SVG crops out the desktop line's left end. Begin at its visible edge.
+    const initialOffset = homeMobile.enabled
+      ? () => 1560 - ($homeArtwork[0].viewBox.baseVal.x + 60) : 1560;
     addHomeStep(group, "draw", $("[home-gradient-line]"),
-      { attr: { "stroke-dashoffset": 1560 }, opacity: 0 },
+      { attr: { "stroke-dashoffset": initialOffset }, opacity: homeMobile.enabled ? 1 : 0 },
       { attr: { "stroke-dashoffset": 780 }, opacity: 1 }, draw);
   });
 
