@@ -1225,10 +1225,13 @@ function homeAnimation() {
     const sceneTops = {};
     [["second", homeMobile.secondTopRem], ["third", homeMobile.thirdTopRem]].forEach(([name, top]) => {
       const content = homeRoot.querySelector(`[home-${name}-up]`);
+      homeRoot.style.setProperty(`--home-${name}-height`, `${(content?.offsetHeight || 0) / rem}rem`);
       const available = screen - (content?.offsetHeight || 0) / rem - homeMobile.sceneBottomGapRem;
       sceneTops[name] = Math.min(top, Math.max(6, available));
       homeRoot.style.setProperty(`--home-${name}-top`, `${sceneTops[name]}rem`);
     });
+    const finalContent = homeScreenElement.querySelector(".home-end-content");
+    homeRoot.style.setProperty("--home-final-content-height", `${(finalContent?.offsetHeight || 0) / rem}rem`);
     homeRoot.style.setProperty("--home-screen-height", `${screen}rem`);
     homeRoot.style.setProperty("--home-canvas-height", `${canvas}rem`);
     homeRoot.style.setProperty("--home-intro-overflow", `${canvas - screen}rem`);
@@ -1348,12 +1351,12 @@ function homeAnimation() {
     const finish = homeMotion.finish;
     finish.start = 0.3955;
     Object.assign(finish.clip, { duration: 0.213, ease: "none" });
-    Object.assign(finish.textLeave, { duration: 0.16 });
-    Object.assign(finish.drop, { start: "clip+=0.025", duration: 0.14 });
-    Object.assign(finish.leftBracket, { clipProgress: 0.12, duration: 0.08 });
-    Object.assign(finish.rightBracket, { start: "leftBracket+=0.025", duration: 0.08 });
-    Object.assign(finish.layerFade, { start: "clip", duration: 0.17, ease: "none" });
-    Object.assign(finish.content, { start: "clip+=0.045", duration: 0.15 });
+    Object.assign(finish.textLeave, { duration: 0.07 });
+    Object.assign(finish.drop, { start: "clip+=0.075", duration: 0.105 });
+    Object.assign(finish.leftBracket, { clipProgress: 0.38, duration: 0.07 });
+    Object.assign(finish.rightBracket, { start: "leftBracket+=0.02", duration: 0.07 });
+    Object.assign(finish.layerFade, { start: "clip", duration: 0.1, ease: "none" });
+    Object.assign(finish.content, { start: "clip+=0.09", duration: 0.123 });
   }
   // FINAL RIPPLE — triggered by scroll, but durations/staggers here are seconds.
   const homeEndRipple = {
@@ -1703,7 +1706,7 @@ function homeAnimation() {
       centerY: lineRect.top + lineRect.height / 2 - homeRect.top,
     };
     const marker = $homeEnd.find("[home-end-brackets]")[0];
-    if (marker && $homeEnd.length) {
+    if (!homeMobile.enabled && marker && $homeEnd.length) {
       const endRect = $homeEnd[0].getBoundingClientRect(), markerRect = marker.getBoundingClientRect();
       const currentPadding = parseFloat(getComputedStyle($homeEnd[0]).paddingTop) || 0;
       const em = parseFloat(getComputedStyle(document.documentElement).fontSize);
@@ -2218,7 +2221,9 @@ function homeAnimation() {
     // Mobile keeps the timing clock without painting the desktop polygon.
     addHomeStep(group, "clip", homeClip, { progress: 0 }, { progress: 1 }, motion.clip);
     addHomeStep(group, "blur", $homeStartContent, { filter: motion.blur.from }, { filter: motion.blur.to }, motion.blur);
-    addHomeStep(group, "textLeave", $("[home-third-up]"), { scale: 1 }, { scale: motion.textLeave.scale }, motion.textLeave);
+    addHomeStep(group, "textLeave", $("[home-third-up]"),
+      homeMobile.enabled ? { scale: 1, autoAlpha: 1 } : { scale: 1 },
+      homeMobile.enabled ? { scale: motion.textLeave.scale, autoAlpha: 0 } : { scale: motion.textLeave.scale }, motion.textLeave);
     addHomeStep(group, "starGrow", $("[home-drop-star]"),
       { opacity: 0, scale: 0.15 }, { opacity: 1, scale: motion.starGrow.scale }, motion.starGrow);
     // Preserve its visible rotation speed, ending when the clip hides the star.

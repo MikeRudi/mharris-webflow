@@ -247,6 +247,32 @@ input.career-benefits-scrollbar {
     top: clamp(6.5rem, calc(100svh - var(--home-intro-content-height, 28rem) - 1.5rem), 16.5rem);
   }
 
+  /* Preserve the sticky intro offset while fitting each scene above browser controls. */
+  [lander-wrap] [home-second-up] {
+    top: calc(clamp(6.5rem, calc(100svh - var(--home-second-height, 25rem) - 2rem), 26.375rem) + var(--home-intro-overflow, 8rem));
+  }
+  [lander-wrap] [home-third-up] {
+    top: calc(clamp(6.5rem, calc(100svh - var(--home-third-height, 25rem) - 2rem), 30.5rem) + var(--home-intro-overflow, 8rem));
+  }
+  [lander-wrap] [layout-end] {
+    --home-final-content-top: clamp(6.5rem, calc(100svh - var(--home-final-content-height, 25rem) - 1.5rem), 22rem);
+  }
+  [lander-wrap] [layout-end] .home-end-content {
+    position: absolute;
+    top: var(--home-final-content-top);
+    left: 1.25rem;
+    right: 1.25rem;
+    padding-top: 0;
+  }
+  [lander-wrap] [layout-end] [home-end-brackets] {
+    position: absolute;
+    top: 6.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    height: clamp(2rem, calc(var(--home-final-content-top) - 8rem), 6.125rem);
+    margin-bottom: 0;
+  }
+
   .home-mobile-gradient-states,
   .home-mobile-gradient-intro,
   .home-mobile-gradient-pool {
