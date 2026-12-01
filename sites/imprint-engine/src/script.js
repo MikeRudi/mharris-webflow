@@ -1354,7 +1354,7 @@ function homeAnimation() {
     Object.assign(finish.textLeave, { duration: 0.07 });
     const handoff = finish.textLeave.duration * 0.7;
     finish.lineArrival = handoff + 0.04;
-    homeMotion.line.start = "thirdScene.reveal:end";
+    homeMotion.line.start = homeMobile.gradient.drop.start;
     homeMotion.line.draw.ease = "none";
     Object.assign(finish.drop, { start: `textLeave+=${handoff}`, duration: 0.105 });
     Object.assign(finish.leftBracket, { clipProgress: 0.38, duration: 0.07 });
