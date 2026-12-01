@@ -5380,6 +5380,7 @@ function homeBackgroundMotion() {
 function homeFaqAnimation() {
   const $sections = $("[home-faq]");
   if (!$sections.length) return null;
+  const faqPagination = { initial: 5, increment: 5 };
   // HOME FAQ — seconds; Webflow owns the layout, borders and gradient backgrounds.
   const faqMotion = { toggle: { duration: 0.3, ease: "power1.in" } };
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -5402,7 +5403,7 @@ function homeFaqAnimation() {
     const $categories = $section.find("[faq-category]");
     const $more = $section.find("[faq-more]");
     const hasMore = $more.length && !$more.closest(".w-condition-invisible").length;
-    let shown = hasMore ? 4 : Infinity;
+    let shown = hasMore ? faqPagination.initial : Infinity;
     let category = "";
     const restoreCategories = rememberAttributes($categories, ["class", "aria-pressed", "hidden"]);
     const restoreItemVisibility = rememberAttributes($items, ["hidden"]);
@@ -5450,14 +5451,14 @@ function homeFaqAnimation() {
     }
     const unbindCategories = bindControlActivation($categories, "faqCategories", ($category) => {
       category = tabCategory($category);
-      shown = hasMore ? 4 : Infinity;
+      shown = hasMore ? faqPagination.initial : Infinity;
       $categories.removeClass("is-active").attr("aria-pressed", "false");
       $category.addClass("is-active").attr("aria-pressed", "true");
       filterQuestions();
     });
     const unbindMore = bindControlActivation($more, "faqMore", ($button) => {
       if ($button.attr("aria-disabled") === "true") return;
-      shown += 4;
+      shown += faqPagination.increment;
       filterQuestions();
       loadCategoryPages();
     });
