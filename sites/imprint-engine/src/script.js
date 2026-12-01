@@ -1210,6 +1210,7 @@ function homeAnimation() {
     const logos = homeRoot.querySelector("[home-logo-up]");
     const logoHeight = (logos?.offsetHeight || 0) / rem;
     homeRoot.style.setProperty("--home-tablet-intro-offset", "0rem");
+    if (intro) homeRoot.style.setProperty("--home-intro-content-height", `${intro.offsetHeight / rem}rem`);
     const introBottom = intro ? (intro.offsetTop + intro.offsetHeight) / rem : 0;
     homeIntroOffsetRem = tablet && homeMobile.tablet.centerIntro
       ? Math.max(0, Math.min((screen - (intro?.offsetHeight || 0) / rem) / 2 - (intro?.offsetTop || 0) / rem,
@@ -1224,6 +1225,7 @@ function homeAnimation() {
     const sceneTops = {};
     [["second", homeMobile.secondTopRem], ["third", homeMobile.thirdTopRem]].forEach(([name, top]) => {
       const content = homeRoot.querySelector(`[home-${name}-up]`);
+      homeRoot.style.setProperty(`--home-${name}-height`, `${(content?.offsetHeight || 0) / rem}rem`);
       const available = screen - (content?.offsetHeight || 0) / rem - homeMobile.sceneBottomGapRem;
       sceneTops[name] = Math.min(top, Math.max(6, available));
       homeRoot.style.setProperty(`--home-${name}-top`, `${sceneTops[name]}rem`);
@@ -1390,14 +1392,26 @@ function homeAnimation() {
     logosFade: { start: 0, duration: 0.6, ease: "power1.out", stagger: 0 },
   };
 
+  if (homeMobile.enabled) {
+    homeEntrance.scale.from = 1;
+    homeEntrance.scale.duration = 0;
+    homeEntrance.move.duration = 0;
+    homeEntrance.move.stagger = 0;
+    homeEntrance.logosMove.fromY = 0;
+    homeEntrance.logosMove.duration = 0;
+    homeEntrance.fade.duration = 0.35;
+    homeEntrance.fade.stagger = 0;
+    homeEntrance.logosFade.duration = 0.35;
+  }
+
   gsap.set(
     $(
       "[home-resting], [home-start-up], [home-second-up], [home-third-up], [home-logo-up]"
     ),
     {
-      y: "10rem",
+      y: homeMobile.enabled ? 0 : "10rem",
       autoAlpha: 0, // Invisible scenes must not cover the visible scene's buttons.
-      willChange: "transform, opacity",
+      willChange: homeMobile.enabled ? "opacity" : "transform, opacity",
     }
   );
 
@@ -1690,7 +1704,7 @@ function homeAnimation() {
       centerY: lineRect.top + lineRect.height / 2 - homeRect.top,
     };
     const marker = $homeEnd.find("[home-end-brackets]")[0];
-    if (marker && $homeEnd.length) {
+    if (!homeMobile.enabled && marker && $homeEnd.length) {
       const endRect = $homeEnd[0].getBoundingClientRect(), markerRect = marker.getBoundingClientRect();
       const currentPadding = parseFloat(getComputedStyle($homeEnd[0]).paddingTop) || 0;
       const em = parseFloat(getComputedStyle(document.documentElement).fontSize);
@@ -1951,6 +1965,7 @@ function homeAnimation() {
 
     // Follow the editable fade endpoint rather than a hard-coded percentage.
     const shouldRun =
+      !homeMobile.enabled &&
       homeRestingSphere.length > 0 &&
       !document.hidden &&
       homeRestingIsInView &&
@@ -2053,6 +2068,8 @@ function homeAnimation() {
     gsap.set('[home-drop-purple-base], [home-drop-colors]', { opacity: 1 });
     gsap.set('[home-drop-circle]', { x: 0, opacity: 1 });
     gsap.set('[home-end-target-svg]', { scale: 1 });
+    gsap.set('[home-end-bracket-left], [home-end-bracket-right]', { x: 0 });
+    gsap.set('[home-gradient-line]', { attr: { "stroke-dashoffset": 780 } });
   }
 
   // BUILD THE SCRUB SEQUENCE — timing stays in homeMotion above.
@@ -2062,10 +2079,15 @@ function homeAnimation() {
     // Keep the shared timing labels, but do not animate mobile gradient geometry.
     if (homeMobile.enabled) {
       const groupName = group.vars.id;
+      const staticFraming = groupName === "home-firstScene" && name === "sphere";
       const staticGradient = ["home-gradientDots", "home-drop", "home-dropColours", "home-landingRipple"].includes(groupName);
       const staticStar = groupName === "home-finish" && (name.startsWith("star") || name === "blur");
       const staticRipple = groupName === "home-end-ripple" && name === "expand";
-      if (staticGradient || staticStar || staticRipple) { targets = {}; from = {}; to = {}; }
+      if (staticFraming || staticGradient || staticStar || staticRipple) { targets = {}; from = {}; to = {}; }
+      // Every mobile scene stays in place; only opacity and visibility change.
+      const fadeProperties = new Set(["opacity", "autoAlpha", "visibility"]);
+      from = Object.fromEntries(Object.entries(from).filter(([key]) => fadeProperties.has(key)));
+      to = Object.fromEntries(Object.entries(to).filter(([key]) => fadeProperties.has(key)));
       if (groupName === "home-finish" && name === "drop") { from = { opacity: 0 }; to = { opacity: 1 }; }
     }
     if (!targets || (typeof targets.length === "number" && !targets.length)) {

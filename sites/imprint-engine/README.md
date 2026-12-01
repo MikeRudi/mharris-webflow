@@ -171,6 +171,11 @@ viewport resizing refreshes framing. The menu uses the dynamic viewport independ
 Mobile gradients use three fixed states: a bottom glow, a soft colour pool and
 the finished drop. They crossfade on the existing scroll clock; gradient orbit,
 shape morphing, drop travel/scale and blur animation remain desktop-only.
+Mobile scene text, cards, logos and the final mark also stay in place and fade
+between states. Idle card rotation is desktop-only. Scene-copy placement uses
+the stable small viewport (`100svh`) so buttons fit with browser chrome visible,
+while the background fills the large viewport. Final-scene content retains its
+native Webflow spacing rather than being pushed down to align with the drop.
 On mobile/tablet, the final transition fades the hero instead of animating its
 clip path; desktop keeps the wipe. Timing remains in `homeMotion.finish.clip`.
 
