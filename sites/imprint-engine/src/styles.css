@@ -266,7 +266,7 @@ input.career-benefits-scrollbar {
   }
   [lander-wrap] [layout-end] [home-end-brackets] {
     position: absolute;
-    top: 6.5rem;
+    top: var(--home-final-mark-top, 6.5rem);
     left: 50%;
     transform: translateX(-50%);
     height: clamp(2rem, calc(var(--home-final-content-top) - 8rem), 6.125rem);

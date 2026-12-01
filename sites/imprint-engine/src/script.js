@@ -1353,11 +1353,14 @@ function homeAnimation() {
     Object.assign(finish.clip, { duration: 0.213, ease: "none" });
     Object.assign(finish.textLeave, { duration: 0.07 });
     const handoff = finish.textLeave.duration * 0.7;
+    finish.lineArrival = handoff + 0.04;
+    homeMotion.line.start = "thirdScene.reveal:end";
+    homeMotion.line.draw.ease = "none";
     Object.assign(finish.drop, { start: `textLeave+=${handoff}`, duration: 0.105 });
     Object.assign(finish.leftBracket, { clipProgress: 0.38, duration: 0.07 });
     Object.assign(finish.rightBracket, { start: "leftBracket+=0.02", duration: 0.07 });
-    Object.assign(finish.layerFade, { start: "clip", duration: finish.textLeave.duration, ease: "none" });
-    Object.assign(finish.content, { start: `textLeave+=${handoff}`, duration: finish.clip.duration - handoff });
+    Object.assign(finish.layerFade, { start: "clip", duration: finish.lineArrival, ease: "none" });
+    Object.assign(finish.content, { start: `textLeave+=${handoff}`, duration: finish.clip.duration - handoff, ease: "power1.out" });
   }
   // FINAL RIPPLE — triggered by scroll, but durations/staggers here are seconds.
   const homeEndRipple = {
@@ -1707,6 +1710,13 @@ function homeAnimation() {
       centerY: lineRect.top + lineRect.height / 2 - homeRect.top,
     };
     const marker = $homeEnd.find("[home-end-brackets]")[0];
+    if (homeMobile.enabled && marker) {
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+      const introOverflow = Math.max(0, home.offsetHeight - homeViewportHeight());
+      // Align only the mark; keep the independently fitted final text and button in place.
+      const top = homeClipBounds.centerY - introOverflow - marker.offsetHeight / 2;
+      homeRoot.style.setProperty("--home-final-mark-top", `${top / rem}rem`);
+    }
     if (!homeMobile.enabled && marker && $homeEnd.length) {
       const endRect = $homeEnd[0].getBoundingClientRect(), markerRect = marker.getBoundingClientRect();
       const currentPadding = parseFloat(getComputedStyle($homeEnd[0]).paddingTop) || 0;
@@ -2199,9 +2209,13 @@ function homeAnimation() {
 
   // 08 — Horizontal line reaches the drop, then starts the finish group.
   addHomeGroup("line", (group, motion) => {
+    const draw = homeMobile.enabled ? {
+      ...motion.draw,
+      duration: homeMotion.finish.start + homeMotion.finish.lineArrival - homeTimeline.labels[homeMotion.line.start],
+    } : motion.draw;
     addHomeStep(group, "draw", $("[home-gradient-line]"),
       { attr: { "stroke-dashoffset": 1560 }, opacity: 0 },
-      { attr: { "stroke-dashoffset": 780 }, opacity: 1 }, motion.draw);
+      { attr: { "stroke-dashoffset": 780 }, opacity: 1 }, draw);
   });
 
   // 09 — Drop colours and final sharpness.
