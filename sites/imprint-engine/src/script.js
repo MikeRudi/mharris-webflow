@@ -1174,6 +1174,7 @@ function homeAnimation() {
     gradient: {
       pool: { start: "secondScene.reveal", duration: 0.05, ease: "power1.in" },
       drop: { start: "drop.appear", duration: 0.055, ease: "power1.in" },
+      line: { endLead: 0.01 },
     },
     dropWidthRem: 3.25,
   };
@@ -2211,7 +2212,7 @@ function homeAnimation() {
   addHomeGroup("line", (group, motion) => {
     const draw = homeMobile.enabled ? {
       ...motion.draw,
-      duration: homeMotion.finish.start + homeMotion.finish.lineArrival - homeTimeline.labels[homeMotion.line.start],
+      duration: homeMotion.finish.start + homeMotion.finish.lineArrival - homeMobile.gradient.line.endLead - homeTimeline.labels[homeMotion.line.start],
     } : motion.draw;
     // The mobile SVG crops out the desktop line's left end. Begin at its visible edge.
     const initialOffset = homeMobile.enabled
