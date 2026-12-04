@@ -3924,6 +3924,58 @@ function navigationDropdowns() {
   return () => cleanups.forEach(cleanup => cleanup());
 }
 
+function navigationSearchPages(root) {
+  const groups = new Map(), destinations = new Set(), solutionGroups = new Map();
+  const labelKey = label => label.toLowerCase().replace(/^blogs$/, "blog");
+  const text = element => element?.textContent.trim().replace(/\s+/g, " ") || "";
+  function add(link, category, footer = false) {
+    const label = text(link), href = link.getAttribute("href");
+    if (!label || !href || /^(javascript:|mailto:|tel:)/i.test(href)) return;
+    const placeholder = href === "#";
+    if (placeholder && !footer) return;
+    const key = placeholder ? null : new URL(href, location.href).href;
+    if (key && destinations.has(key)) return;
+    if (!groups.has(category)) groups.set(category, []);
+    const pages = groups.get(category);
+    const existing = pages.find(page => labelKey(page.label) === labelKey(label));
+    if (existing) {
+      // Keep the footer position when its placeholder has a working nav destination.
+      if (!existing.placeholder) return;
+      Object.assign(existing, { link, href, key, placeholder });
+    } else pages.push({ link, href, key, label, category, placeholder });
+    if (key) destinations.add(key);
+  }
+
+  // Read the maintained footer order without modifying its links or markup.
+  document.querySelectorAll(".footer-menu-list").forEach(list => {
+    const category = text(list.querySelector(".footer-list-text"));
+    if (!["Platform", "Solutions", "Company", "Resources"].includes(category)) return;
+    list.querySelectorAll(".footer-list-link[href]").forEach(link => {
+      if (category === "Solutions") {
+        const name = `Solutions ${text(link)}`;
+        const path = new URL(link.getAttribute("href"), location.href).pathname.replace(/\/$/, "");
+        solutionGroups.set(path, name);
+        add(link, name, true);
+      } else add(link, category, true);
+    });
+  });
+
+  // Add each detailed page in its current navigation order, including feature links.
+  root.querySelectorAll("[nav-dropdown] a[href], [nav-mobile-main] a[href]").forEach(link => {
+    if (link.hasAttribute("nav-dropdown-trigger") || link.hasAttribute("nav-login-placeholder") ||
+      link.closest(".nav-btns")) return;
+    const menu = link.closest("[nav-dropdown]")?.getAttribute("nav-dropdown");
+    const path = new URL(link.getAttribute("href"), location.href).pathname.split("/").filter(Boolean)[0];
+    const column = text(link.closest(".nav-menu-column")?.querySelector(".nav-menu-group-title"));
+    const category = menu === "solutions"
+      ? solutionGroups.get(`/${path}`) || `Solutions by ${column || "Product"}`
+      : ({ platform: "Platform", company: "Company", support: "Resources" })[menu] ||
+        (path === "product" ? "Platform" : "Explore");
+    add(link, category);
+  });
+  return Array.from(groups.values()).flat().filter(page => !page.placeholder);
+}
+
 function navigationSearch() {
   if (!window.gsap) return null;
   const motion = {
@@ -3951,26 +4003,8 @@ function navigationSearch() {
     control.before(originalPosition);
     const surface = ["background-color", "color", "border-top-left-radius", "border-top-right-radius", "border-bottom-left-radius", "border-bottom-right-radius"];
     let opened = false, restingStyle = null, scrollLock = null;
-    const entries = [], seen = new Set(), groups = new Map();
-    const categories = {
-      "product": "Platform", "company": "Company", "resources": "Resources", "customers": "Customers",
-      "solutions-by-product": "Solutions by Product", "solutions-by-service": "Solutions by Service",
-      "solutions-by-team": "Solutions by Team", "solutions-by-industry": "Solutions by Industry",
-      "solutions-by-use-case": "Solutions by Use Case",
-    };
-    $root.find("[nav-dropdown] a[href], [nav-mobile-main] a[href]").each(function () {
-      if (this.hasAttribute("nav-dropdown-trigger") || this.hasAttribute("nav-login-placeholder") ||
-        this.matches(".nav-menu-feature") || this.closest(".nav-btns")) return;
-      const href = this.getAttribute("href"), label = this.textContent.trim().replace(/\s+/g, " ");
-      if (!label || !href || href === "#" || /^javascript:/i.test(href)) return;
-      const key = href;
-      if (seen.has(key)) return;
-      seen.add(key);
-      const path = new URL(href, location.href).pathname.split("/").filter(Boolean)[0];
-      const menu = this.closest("[nav-dropdown]")?.getAttribute("nav-dropdown");
-      const column = this.closest(".nav-menu-column")?.querySelector(".nav-menu-group-title")?.textContent.trim();
-      const category = categories[path] || (column === "Customer" ? "Customers" : column) ||
-        ({ platform: "Platform", company: "Company", support: "Resources" })[menu] || "Explore";
+    const entries = [], groups = new Map();
+    navigationSearchPages(root).forEach(({ link, href, label, category }) => {
       if (!groups.has(category)) {
         const group = document.createElement("div"), heading = document.createElement("div");
         group.className = "nav-search-group"; heading.className = "text nav-search-heading";
@@ -3980,7 +4014,7 @@ function navigationSearch() {
       const anchor = document.createElement("a");
       anchor.className = "nav-search-result"; anchor.setAttribute("href", href);
       anchor.textContent = label;
-      for (const name of ["target", "rel"]) if (this.hasAttribute(name)) anchor.setAttribute(name, this.getAttribute(name));
+      for (const name of ["target", "rel"]) if (link.hasAttribute(name)) anchor.setAttribute(name, link.getAttribute(name));
       groups.get(category).append(anchor);
       entries.push({ anchor, label: `${category} ${label}`.toLowerCase(), category });
     });
