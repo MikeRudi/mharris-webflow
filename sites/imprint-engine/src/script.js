@@ -1040,7 +1040,7 @@ function shopSlider() {
     const $images = $cards.find("[shop-slider-product]");
     if (!$viewport.length || !$track.length || !$cards.length) return;
     const viewport = $viewport[0], track = $track[0];
-    const restoreStyles = rememberAttributes($track.add($hoverArrows).add($backgrounds).add($images), ["style"]);
+    const restoreStyles = rememberAttributes($viewport.add($track).add($hoverArrows).add($backgrounds).add($images), ["style"]);
     const restoreButtons = rememberAttributes($buttons, ["aria-disabled"]);
     let stops = [0], max = 0, target = 0;
     const clamp = value => Math.max(0, Math.min(max, value));
@@ -1056,6 +1056,9 @@ function shopSlider() {
       updateButtons();
     }
     function measure() {
+      // Keep the left anchor while letting cards reach the viewport's right edge.
+      viewport.style.alignSelf = "flex-start";
+      viewport.style.width = `${Math.max(0, document.documentElement.clientWidth - viewport.getBoundingClientRect().left)}px`;
       const style = getComputedStyle(viewport);
       const width = viewport.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
       max = Math.max(0, track.scrollWidth - width);
@@ -1114,11 +1117,11 @@ function shopSlider() {
 
     const resize = window.ResizeObserver ? new ResizeObserver(measure) : null;
     if (resize) { resize.observe(viewport); resize.observe(track); }
-    else $(window).on("resize.shopSlider", measure);
+    window.addEventListener("resize", measure);
     measure();
     cleanups.push(() => {
       if (resize) resize.disconnect();
-      else $(window).off("resize.shopSlider", measure);
+      window.removeEventListener("resize", measure);
       $viewport.add($buttons).add($cards).off(".shopSlider");
       gsap.killTweensOf($track.add($hoverArrows).add($backgrounds).add($images));
       restoreStyles();

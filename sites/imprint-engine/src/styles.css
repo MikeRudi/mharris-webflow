@@ -402,6 +402,12 @@ input.career-benefits-scrollbar {
   }
 }
 
+@media screen and (max-width: 1150px) {
+  [nav-search-results] {
+    padding-top: 1rem;
+  }
+}
+
 /* Wrap category columns on desktop; links remain a compact vertical list. */
 [nav-search-results] {
   display: flex;
