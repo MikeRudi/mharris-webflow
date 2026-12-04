@@ -390,6 +390,11 @@ input.career-benefits-scrollbar {
   }
 }
 
+/* Anchor each footer underline to its own link. */
+.footer-list-link[line-hover-item] {
+  position: relative;
+}
+
 [footer-svg] {
   position: relative;
   isolation: isolate;
