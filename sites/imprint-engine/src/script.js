@@ -1041,6 +1041,7 @@ function shopSlider() {
     if (!$viewport.length || !$track.length || !$cards.length) return;
     const viewport = $viewport[0], track = $track[0];
     const restoreStyles = rememberAttributes($viewport.add($track).add($hoverArrows).add($backgrounds).add($images), ["style"]);
+    const authoredPaddingLeft = viewport.style.getPropertyValue("padding-left");
     const restoreButtons = rememberAttributes($buttons, ["aria-disabled"]);
     let stops = [0], max = 0, target = 0;
     const clamp = value => Math.max(0, Math.min(max, value));
@@ -1056,9 +1057,17 @@ function shopSlider() {
       updateButtons();
     }
     function measure() {
-      // Keep the left anchor while letting cards reach the viewport's right edge.
+      // Reveal both screen edges while keeping the first card's authored alignment.
       viewport.style.alignSelf = "flex-start";
-      viewport.style.width = `${Math.max(0, document.documentElement.clientWidth - viewport.getBoundingClientRect().left)}px`;
+      if (authoredPaddingLeft) viewport.style.paddingLeft = authoredPaddingLeft;
+      else viewport.style.removeProperty("padding-left");
+      const nativeStyle = getComputedStyle(viewport);
+      const left = viewport.getBoundingClientRect().left - (parseFloat(nativeStyle.marginLeft) || 0);
+      const padding = parseFloat(nativeStyle.paddingLeft) || 0;
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+      viewport.style.width = `${document.documentElement.clientWidth}px`;
+      viewport.style.marginLeft = `${-left}px`;
+      viewport.style.paddingLeft = `${(padding + left) / rem}rem`;
       const style = getComputedStyle(viewport);
       const width = viewport.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
       max = Math.max(0, track.scrollWidth - width);
