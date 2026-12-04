@@ -390,6 +390,13 @@ input.career-benefits-scrollbar {
   }
 }
 
+/* Opt-in logo version of Teams: all logos stay visible, including on mobile. */
+[teams-header][team-logos] [team-profile-node],
+[teams-header][team-logos] [team-profile-node] img {
+  opacity: 1;
+  visibility: visible;
+}
+
 /* Halve the desktop search header space, including the close-button row gaps. */
 @media screen and (min-width: 1151px) {
   [nav-search-panel] {

@@ -2561,6 +2561,9 @@ function teamProfilesAnimation() {
       releaseFadeEase: "power1.out",
     },
 
+    // LOGO MODE — enlarge the complete logo without changing its opacity or crop.
+    logoHover: { scale: 1.15, connectedScale: 1.1, duration: 0.3, ease: "power1.in" },
+
     // IDLE FLOAT — movement, timing and variation between circles.
     float: {
       x: 12, y: 9,
@@ -2653,6 +2656,7 @@ function teamProfilesAnimation() {
 
   $("[teams-header]").each(function (sectionIndex) {
     const header = this, $header = $(header), $nodes = $header.find("[team-profile-node]");
+    const logoMode = header.hasAttribute("team-logos");
     const network = header.querySelector("[team-network]");
     const boundary = network || $header.closest("[section-teams]")[0] || header;
     const layout = $header.closest("[teams-layout]")[0] || boundary;
@@ -2673,9 +2677,10 @@ function teamProfilesAnimation() {
       element, group: $(element).closest("[team-profile-group]")[0],
       clip: element.querySelector("[team-profile-clip]"),
       image: element.querySelector("[team-profile-image]") || element.querySelector("img"),
-      enabled: network ? true : mobile ? teamMotion.mobile.visibleCircles.includes(circleId(element))
+      enabled: logoMode || network ? true : mobile ? teamMotion.mobile.visibleCircles.includes(circleId(element))
         : !teamMotion.layout.hiddenCircles.includes(circleId(element)),
-      draggable: [...element.querySelectorAll("img")].some((image) => Number(getComputedStyle(image).opacity) > teamMotion.layout.photoOpacityThreshold && getComputedStyle(image).visibility !== "hidden"),
+      draggable: [...element.querySelectorAll("img")].some((image) => logoMode ||
+        (Number(getComputedStyle(image).opacity) > teamMotion.layout.photoOpacityThreshold && getComputedStyle(image).visibility !== "hidden")),
       phase: index * teamMotion.float.phaseStep, speed: 1 + (index % teamMotion.float.speedVariants) * teamMotion.float.speedVariation,
       baseX: 0, baseY: 0, x: 0, y: 0, vx: 0, vy: 0,
       tx: 0, ty: 0, blend: 0, floatX: 0, floatY: 0, neighbors: [],
@@ -3055,6 +3060,14 @@ function teamProfilesAnimation() {
       const controls = teamMotion.hover, instant = immediate || reducedMotion.matches;
       new Set([...previous, ...next]).forEach((member) => {
         const active = next.has(member);
+        if (logoMode) {
+          const motion = teamMotion.logoHover;
+          gsap.to(member.element, {
+            scale: member.parentScale * (active ? member === node ? motion.scale : motion.connectedScale : 1),
+            duration: instant ? 0 : motion.duration, ease: motion.ease, overwrite: "auto",
+          });
+          return;
+        }
         const scaleTargets = [member.element, member.clip, member.image].filter(Boolean);
         if (scaleTargets.length) gsap.to(scaleTargets, {
           scale: (_index, target) => target === member.element
