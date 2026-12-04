@@ -93,6 +93,7 @@ function resetHomeScrollPosition() {
   if (!document.querySelector("[lander-wrap]") || !document.querySelector("[layout-start]") ||
     !document.querySelector("[home-start]") || !window.gsap || !window.ScrollTrigger) return;
   if ("scrollRestoration" in window.history) window.history.scrollRestoration = "manual";
+  ScrollTrigger.killAll();
   ScrollTrigger.clearScrollMemory();
   window.scrollTo({ top: 0, left: 0, behavior: "instant" });
 }
