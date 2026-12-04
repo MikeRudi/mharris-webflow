@@ -5234,6 +5234,9 @@ function testimonialEnvelopeAnimation() {
     }
     function build() {
       if (disposed) return;
+      // Keep the authored left anchor; reveal cards up to the viewport's right edge.
+      carousel.style.width = `${Math.max(0, document.documentElement.clientWidth - carousel.getBoundingClientRect().left)}px`;
+      width = carousel.clientWidth;
       trigger?.kill(); visibilityTrigger?.kill(); timeline?.kill();
       trigger = null; visibilityTrigger = null;
       restoreOrder();
@@ -5312,12 +5315,16 @@ function testimonialEnvelopeAnimation() {
       drag = null; carousel.style.cursor = "grab";
     }
     let width = carousel.clientWidth;
+    function scheduleBuild() {
+      cancelAnimationFrame(resizeFrame); resizeFrame = requestAnimationFrame(build);
+    }
     const observer = new ResizeObserver(() => {
       if (width === carousel.clientWidth) return;
       width = carousel.clientWidth;
-      cancelAnimationFrame(resizeFrame); resizeFrame = requestAnimationFrame(build);
+      scheduleBuild();
     });
     observer.observe(carousel);
+    window.addEventListener("resize", scheduleBuild);
     carousel.addEventListener("scroll", keepLoopCentered, { passive: true });
     carousel.addEventListener("wheel", stopArrow, { passive: true });
     carousel.addEventListener("pointerdown", down); carousel.addEventListener("pointermove", move);
@@ -5327,6 +5334,7 @@ function testimonialEnvelopeAnimation() {
     document.fonts?.ready.then(() => { if (!disposed) build(); });
     cleanups.push(() => {
       disposed = true; up(); trigger?.kill(); visibilityTrigger?.kill(); timeline?.kill(); unbind(); observer.disconnect();
+      window.removeEventListener("resize", scheduleBuild);
       cancelAnimationFrame(resizeFrame); reduced.removeEventListener("change", build);
       restoreOrder();
       carousel.removeEventListener("scroll", keepLoopCentered); carousel.removeEventListener("wheel", stopArrow);
