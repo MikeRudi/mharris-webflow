@@ -390,16 +390,6 @@ input.career-benefits-scrollbar {
   }
 }
 
-/* Separate logo canvas: show the complete artwork before hover handlers run. */
-[team-logos-canvas] [team-profile-node],
-[team-logos-canvas] .team-profile-node,
-[team-logos-canvas] [team-profile-node] img,
-[team-logos-canvas] .team-profile-node .team-profile-image,
-[team-logos-canvas] .team-profile-node .team-profile-image.is-hidden {
-  opacity: 1;
-  visibility: visible;
-}
-
 /* Halve the desktop search header space, including the close-button row gaps. */
 @media screen and (min-width: 1151px) {
   [nav-search-panel] {
