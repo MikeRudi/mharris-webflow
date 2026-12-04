@@ -390,6 +390,18 @@ input.career-benefits-scrollbar {
   }
 }
 
+/* Halve the desktop search header space, including the close-button row gaps. */
+@media screen and (min-width: 1151px) {
+  [nav-search-panel] {
+    padding-top: 1rem;
+  }
+
+  [nav-search-panel] .nav-search-close {
+    padding-bottom: 0;
+    margin-bottom: 0;
+  }
+}
+
 /* Wrap category columns on desktop; links remain a compact vertical list. */
 [nav-search-results] {
   display: flex;
