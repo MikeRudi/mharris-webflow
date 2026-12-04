@@ -226,10 +226,10 @@ input.career-benefits-scrollbar {
   max-width: none;
 }
 
-/* Pull the next section and following content up by 0–200px from 900–1400px tall. */
+/* Pull the next section and following content up by 0–300px from 900–1400px tall. */
 @media screen and (min-height: 900px) {
   [homepage-large-screen] {
-    margin-top: clamp(-200px, calc(360px - 40vh), 0px);
+    margin-top: clamp(-300px, calc(540px - 60vh), 0px);
   }
 }
 
