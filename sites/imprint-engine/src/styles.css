@@ -390,6 +390,25 @@ input.career-benefits-scrollbar {
   }
 }
 
+/* Keep navigation search results in a compact vertical list at every breakpoint. */
+[nav-search-results] {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+[nav-search-results] .nav-search-group {
+  gap: 0;
+}
+
+[nav-search-results] .nav-search-heading {
+  margin-bottom: 0.25rem;
+}
+
+[nav-search-results] .nav-search-result {
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+}
+
 /* Anchor each footer underline to its own link. */
 .footer-list-link[line-hover-item] {
   position: relative;
