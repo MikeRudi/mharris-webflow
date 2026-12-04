@@ -47,7 +47,6 @@ const onMobile = (fn) => gsap.matchMedia().add("(max-width: 991px)", fn);
 function initSite() {
   if (isWebflowEditor()) return null;
   if (initSite.cleanup) initSite.cleanup();
-  resetHomeScrollPosition();
   const cleanups = [initLenis(), articleListing(), customProducts(), careerOpenings(), productUpdates(), featureComparison(), featureDetails(), navTheme(), navigationDropdowns(), navigationSearch(), accordionLabels(), accordionSplitCards(), accordionImageCards(), accordionOne(), filterOne(),
     catalogueAnimation(), homeFaqAnimation(), homeBackgroundMotion(), gradientBreathOne(), gradientAnimations(),
     compareDropAnimation(), compareGradientAnimation(), dropTextAnimation(), homeOutroAnimation(), testimonialEnvelopeAnimation(), flexGrowAnimation(), shopSlider(), videoPopupAnimation()];
@@ -76,7 +75,6 @@ function initSite() {
     });
     cleanups.push(() => mobile.revert());
   }
-  cleanups.push(refreshSiteScrollPositions());
   let destroyed = false;
   initSite.cleanup = () => {
     if (destroyed) return;
@@ -88,41 +86,6 @@ function initSite() {
 }
 
 $(initSite);
-
-function resetHomeScrollPosition() {
-  if (!document.querySelector("[lander-wrap]") || !document.querySelector("[layout-start]") ||
-    !document.querySelector("[home-start]") || !window.gsap || !window.ScrollTrigger) return;
-  if ("scrollRestoration" in window.history) window.history.scrollRestoration = "manual";
-  ScrollTrigger.killAll();
-  ScrollTrigger.clearScrollMemory();
-  window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-}
-
-function refreshSiteScrollPositions() {
-  if (!window.ScrollTrigger) return null;
-  let frame = null, disposed = false;
-  function refresh() {
-    if (disposed) return;
-    cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(() => {
-      frame = null;
-      // The hero changes the page height after lower-page triggers are created.
-      window.lenis?.resize();
-      ScrollTrigger.sort();
-      ScrollTrigger.refresh();
-    });
-  }
-  refresh();
-  window.addEventListener("load", refresh, { once: true });
-  window.addEventListener("pageshow", refresh);
-  document.fonts?.ready.then(refresh);
-  return () => {
-    disposed = true;
-    cancelAnimationFrame(frame);
-    window.removeEventListener("load", refresh);
-    window.removeEventListener("pageshow", refresh);
-  };
-}
 
 function articleListing() {
   // Shared CMS listing controls for Success Stories and Blogs.
@@ -1420,7 +1383,19 @@ function homeAnimation() {
     .not("[home-end-brackets]")
     .add($("[layout-end] [home-end-brackets-svg]"));
 
+  if ("scrollRestoration" in window.history) {
+    window.history.scrollRestoration = "manual";
+  }
+
+  ScrollTrigger.clearScrollMemory();
+  window.scrollTo(0, 0);
+
   if (window.lenis) {
+    window.lenis.scrollTo(0, {
+      immediate: true,
+      force: true,
+    });
+
     window.lenis.stop();
   }
 
