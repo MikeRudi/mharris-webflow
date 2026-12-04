@@ -390,9 +390,12 @@ input.career-benefits-scrollbar {
   }
 }
 
-/* Opt-in logo version of Teams: all logos stay visible, including on mobile. */
-[teams-header][team-logos] [team-profile-node],
-[teams-header][team-logos] [team-profile-node] img {
+/* Separate logo canvas: show the complete artwork before hover handlers run. */
+[team-logos-canvas] [team-profile-node],
+[team-logos-canvas] .team-profile-node,
+[team-logos-canvas] [team-profile-node] img,
+[team-logos-canvas] .team-profile-node .team-profile-image,
+[team-logos-canvas] .team-profile-node .team-profile-image.is-hidden {
   opacity: 1;
   visibility: visible;
 }

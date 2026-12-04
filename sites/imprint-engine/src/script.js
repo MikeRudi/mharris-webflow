@@ -49,7 +49,7 @@ function initSite() {
   if (initSite.cleanup) initSite.cleanup();
   const cleanups = [initLenis(), articleListing(), customProducts(), careerOpenings(), productUpdates(), featureComparison(), featureDetails(), navTheme(), navigationDropdowns(), navigationSearch(), accordionLabels(), accordionSplitCards(), accordionImageCards(), accordionOne(), filterOne(),
     catalogueAnimation(), homeFaqAnimation(), homeBackgroundMotion(), gradientBreathOne(), gradientAnimations(),
-    compareDropAnimation(), compareGradientAnimation(), dropTextAnimation(), homeOutroAnimation(), testimonialEnvelopeAnimation(), flexGrowAnimation(), shopSlider(), videoPopupAnimation()];
+    compareDropAnimation(), compareGradientAnimation(), dropTextAnimation(), homeOutroAnimation(), testimonialEnvelopeAnimation(), flexGrowAnimation(), shopSlider(), videoPopupAnimation(), teamLogosAnimation()];
 
   if (window.gsap) {
     // Navigation changes layout earlier than the rest of the site.
@@ -2531,6 +2531,46 @@ function homeAnimation() {
   };
 }
 
+function teamLogosAnimation() {
+  if (!window.gsap || !$("[team-logos-canvas]").length) return null;
+  const motion = { hover: { scale: 1.15, duration: 0.3, ease: "power1.in" } };
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const cleanups = [];
+  $("[team-logos-canvas]").each(function (index) {
+    const $canvas = $(this), ns = `.teamLogos${index}`;
+    const $nodes = $canvas.find("[team-profile-node], .team-profile-node");
+    if (!$nodes.length) return;
+    const $images = $nodes.find("img"), restore = rememberAttributes($nodes.add($images), ["style"]);
+    const logos = $nodes.toArray().filter(node => node.querySelector("img"));
+    const scales = new Map(logos.map(node => [node, Number(gsap.getProperty(node, "scaleX")) || 1]));
+    gsap.set($nodes.add($images), { autoAlpha: 1 });
+    $nodes.css("pointer-events", "auto");
+    function scale(node, active, immediate = false) {
+      if (!scales.has(node)) return;
+      gsap.to(node, { scale: scales.get(node) * (active ? motion.hover.scale : 1),
+        duration: immediate || reduced.matches ? 0 : motion.hover.duration,
+        ease: motion.hover.ease, overwrite: "auto" });
+    }
+    function reset() { logos.forEach(node => scale(node, false, true)); }
+    $canvas.on(`pointerenter${ns}`, "[team-profile-node], .team-profile-node", function (event) {
+      if (event.originalEvent?.pointerType !== "touch") scale(this, true);
+    }).on(`pointerleave${ns}`, "[team-profile-node], .team-profile-node", function () {
+      scale(this, this.contains(document.activeElement));
+    }).on(`focusin${ns}`, "[team-profile-node], .team-profile-node", function () {
+      scale(this, true);
+    }).on(`focusout${ns}`, "[team-profile-node], .team-profile-node", function (event) {
+      if (!this.contains(event.relatedTarget)) scale(this, this.matches(":hover"));
+    });
+    $(window).on(`blur${ns}`, reset);
+    reduced.addEventListener("change", reset);
+    cleanups.push(() => {
+      $canvas.off(ns); $(window).off(ns); reduced.removeEventListener("change", reset);
+      gsap.killTweensOf($nodes.add($images)); restore();
+    });
+  });
+  return () => cleanups.forEach(cleanup => cleanup());
+}
+
 function teamProfilesAnimation() {
   if (!window.gsap) return null;
 
@@ -2560,9 +2600,6 @@ function teamProfilesAnimation() {
       releaseFadeDuration: 1.2,
       releaseFadeEase: "power1.out",
     },
-
-    // LOGO MODE — enlarge the complete logo without changing its opacity or crop.
-    logoHover: { scale: 1.15, connectedScale: 1.1, duration: 0.3, ease: "power1.in" },
 
     // IDLE FLOAT — movement, timing and variation between circles.
     float: {
@@ -2656,7 +2693,7 @@ function teamProfilesAnimation() {
 
   $("[teams-header]").each(function (sectionIndex) {
     const header = this, $header = $(header), $nodes = $header.find("[team-profile-node]");
-    const logoMode = header.hasAttribute("team-logos");
+    if (header.querySelector("[team-logos-canvas]")) return;
     const network = header.querySelector("[team-network]");
     const boundary = network || $header.closest("[section-teams]")[0] || header;
     const layout = $header.closest("[teams-layout]")[0] || boundary;
@@ -2677,10 +2714,9 @@ function teamProfilesAnimation() {
       element, group: $(element).closest("[team-profile-group]")[0],
       clip: element.querySelector("[team-profile-clip]"),
       image: element.querySelector("[team-profile-image]") || element.querySelector("img"),
-      enabled: logoMode || network ? true : mobile ? teamMotion.mobile.visibleCircles.includes(circleId(element))
+      enabled: network ? true : mobile ? teamMotion.mobile.visibleCircles.includes(circleId(element))
         : !teamMotion.layout.hiddenCircles.includes(circleId(element)),
-      draggable: [...element.querySelectorAll("img")].some((image) => logoMode ||
-        (Number(getComputedStyle(image).opacity) > teamMotion.layout.photoOpacityThreshold && getComputedStyle(image).visibility !== "hidden")),
+      draggable: [...element.querySelectorAll("img")].some((image) => Number(getComputedStyle(image).opacity) > teamMotion.layout.photoOpacityThreshold && getComputedStyle(image).visibility !== "hidden"),
       phase: index * teamMotion.float.phaseStep, speed: 1 + (index % teamMotion.float.speedVariants) * teamMotion.float.speedVariation,
       baseX: 0, baseY: 0, x: 0, y: 0, vx: 0, vy: 0,
       tx: 0, ty: 0, blend: 0, floatX: 0, floatY: 0, neighbors: [],
@@ -3060,14 +3096,6 @@ function teamProfilesAnimation() {
       const controls = teamMotion.hover, instant = immediate || reducedMotion.matches;
       new Set([...previous, ...next]).forEach((member) => {
         const active = next.has(member);
-        if (logoMode) {
-          const motion = teamMotion.logoHover;
-          gsap.to(member.element, {
-            scale: member.parentScale * (active ? member === node ? motion.scale : motion.connectedScale : 1),
-            duration: instant ? 0 : motion.duration, ease: motion.ease, overwrite: "auto",
-          });
-          return;
-        }
         const scaleTargets = [member.element, member.clip, member.image].filter(Boolean);
         if (scaleTargets.length) gsap.to(scaleTargets, {
           scale: (_index, target) => target === member.element
