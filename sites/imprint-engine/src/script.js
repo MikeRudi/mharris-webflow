@@ -89,12 +89,11 @@ function initSite() {
 $(initSite);
 
 function seoHeadings() {
-  // Trial on Product overview; convert before animations capture their targets.
-  if (window.location.pathname.replace(/\/+$/, "") !== "/solutions-by-product") return;
-
+  // Shared components use this on every page; convert before animations capture targets.
   $("[seo-heading]").each(function () {
     const tag = this.getAttribute("seo-heading").trim().toLowerCase();
     if (!/^h[1-6]$/.test(tag) || this.localName === tag) return;
+    if (!this.textContent.trim()) return;
     if (!/^(div|p|span|h[1-6])$/.test(this.localName)) return;
     if (this.querySelector("h1, h2, h3, h4, h5, h6") || this.parentElement?.closest("h1, h2, h3, h4, h5, h6")) return;
 

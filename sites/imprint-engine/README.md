@@ -17,13 +17,16 @@ Use pinned jsDelivr releases when switching to stable production code.
 
 ## Notes
 
-- SEO heading trial: on `/solutions-by-product` only, add `seo-heading="h1"`
-  through `seo-heading="h6"` to an individual text block. `seoHeadings()` changes
+- SEO headings: add `seo-heading="h1"` through `seo-heading="h6"` to an
+  individual text block. `seoHeadings()` runs wherever the attribute is present and changes
   its tag before site animations initialize, keeping attributes and child content.
-  Existing matching headings are left intact; invalid values and nested headings
+  Existing matching headings are left intact; blank text, invalid values and nested headings
   are skipped. Heading size still comes from existing typography classes.
   Publish attribute changes in Webflow, then refresh staging. The converted tags
   appear in the rendered DOM, not the original HTML source.
+  Product overview and its eight detail pages use component-bound SEO heading
+  props. Existing native heading-tag props remain preserved, while the new
+  string props drive custom attributes (Webflow does not allow changing prop types).
 
 - Navigation uses its own breakpoint: mobile through 1150px, desktop from 1151px.
   `src/styles.css` extends the native tablet nav styles into 992–1150px, while
