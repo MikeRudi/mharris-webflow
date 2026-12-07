@@ -9,11 +9,27 @@ h6:where([seo-heading]) {
   font: inherit;
 }
 
-/* Join the open mobile blog dropdown into one outline. */
+/* The open mobile blog filter covers the viewport without changing page flow. */
 @media screen and (max-width: 991px) {
+  .blog-filter .filter-collapse:has(.filter-collapse-toggle.w--open) {
+    left: calc(50% - 50vw);
+    width: 100vw;
+    max-width: none;
+    background-color: #fff;
+  }
+
+  .blog-filter .filter-collapse:has(.filter-collapse-toggle.w--open)::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background-color: #fff;
+    pointer-events: none;
+  }
+
   .blog-filter .filter-collapse-toggle.w--open {
+    border: 0;
     border-radius: 0;
-    border-bottom-color: transparent;
   }
 
   .blog-filter .filter-collapse-toggle.w--open .w-icon-dropdown-toggle {
@@ -21,11 +37,9 @@ h6:where([seo-heading]) {
   }
 
   .blog-filter .filter-collapse-list.w--open {
-    border-top: 0;
-    border-right: 1px solid #d1d5dc;
-    border-bottom: 1px solid #d1d5dc;
-    border-left: 1px solid #d1d5dc;
+    border: 0;
     border-radius: 0;
+    height: calc(100dvh - 10rem);
   }
 }
 
