@@ -23,6 +23,15 @@ h6:where([seo-heading]) {
     border-radius: 0;
   }
 
+  .blog-filter .filter-collapse:has(.filter-collapse-toggle.w--open)::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background-color: rgb(255 255 255 / 30%);
+    pointer-events: none;
+  }
+
   .blog-filter .filter-collapse-toggle.w--open .w-icon-dropdown-toggle {
     transform: rotate(180deg);
   }
@@ -30,6 +39,12 @@ h6:where([seo-heading]) {
   .blog-filter .filter-collapse-list.w--open {
     border: 0;
     border-radius: 0;
+  }
+}
+
+@media screen and (max-width: 767px) {
+  .blog-filter .filter-collapse-list.w--open {
+    max-height: var(--blog-filter-panel-height, calc(100dvh - 9rem));
   }
 }
 

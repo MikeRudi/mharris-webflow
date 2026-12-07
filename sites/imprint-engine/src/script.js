@@ -68,11 +68,12 @@ function initSite() {
     });
     cleanups.push(() => desktop.revert());
     const mobile = onMobile(() => {
+      const blogFilterCleanup = blogFilterPanel();
       const homeCleanup = homeAnimation();
       const detailsCleanup = mobileHomepageDetails();
       const headerCleanup = mobileSolutionHeaderArt();
       const teamCleanup = teamProfilesAnimation();
-      return () => [teamCleanup, headerCleanup, detailsCleanup, homeCleanup].forEach((cleanup) => cleanup && cleanup());
+      return () => [blogFilterCleanup, teamCleanup, headerCleanup, detailsCleanup, homeCleanup].forEach((cleanup) => cleanup && cleanup());
     });
     cleanups.push(() => mobile.revert());
   }
@@ -106,6 +107,41 @@ function seoHeadings() {
     while (this.firstChild) heading.appendChild(this.firstChild);
     this.replaceWith(heading);
   });
+}
+
+function blogFilterPanel() {
+  const panel = document.querySelector(".blog-filter .filter-collapse-list");
+  if (!panel) return null;
+  const viewport = window.visualViewport;
+  let frame = null;
+
+  function measure() {
+    frame = null;
+    if (window.innerWidth > 767 || !panel.classList.contains("w--open")) {
+      panel.style.removeProperty("--blog-filter-panel-height");
+      return;
+    }
+    const bottom = viewport ? viewport.height + viewport.offsetTop : window.innerHeight;
+    const available = Math.max(0, bottom - panel.getBoundingClientRect().top);
+    panel.style.setProperty("--blog-filter-panel-height", `${available}px`);
+  }
+
+  function schedule() {
+    if (frame === null) frame = requestAnimationFrame(measure);
+  }
+
+  const observer = new MutationObserver(schedule);
+  observer.observe(panel, { attributes: true, attributeFilter: ["class"] });
+  $(window).on("resize.blogFilterPanel scroll.blogFilterPanel", schedule);
+  viewport?.addEventListener("resize", schedule);
+  schedule();
+  return () => {
+    observer.disconnect();
+    $(window).off(".blogFilterPanel");
+    viewport?.removeEventListener("resize", schedule);
+    if (frame !== null) cancelAnimationFrame(frame);
+    panel.style.removeProperty("--blog-filter-panel-height");
+  };
 }
 
 function articleListing() {
