@@ -17,6 +17,15 @@ Use pinned jsDelivr releases when switching to stable production code.
 
 ## Notes
 
+- Blog filters on tablet and phones use the existing native Webflow dropdown as
+  an overlay. The filter wrapper stays sticky at 7rem; the absolute panel has
+  its own vertical scroll area capped at `calc(100dvh - 10rem)`. Scroll isolation
+  (`data-lenis-prevent`) belongs on the dropdown panel, not the whole wrapper.
+  Opening and closing the filter keeps the results in the same document position.
+  These styles are authored in Webflow at the medium breakpoint. Staging checks
+  on 7 December 2026 at 991 and 390px confirmed internal panel scrolling without
+  moving the page, stable results when toggling, and normal downward page scrolling.
+
 - SEO headings: add `seo-heading="h1"` through `seo-heading="h6"` to an
   individual text block. `seoHeadings()` runs wherever the attribute is present and changes
   its tag before site animations initialize, keeping attributes and child content.
