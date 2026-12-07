@@ -29,7 +29,9 @@ h6:where([seo-heading]) {
     position: fixed;
     inset: 0;
     z-index: 0;
-    background-color: rgb(255 255 255 / 30%);
+    background-color: rgb(255 255 255 / 70%);
+    -webkit-backdrop-filter: blur(5px);
+    backdrop-filter: blur(5px);
     pointer-events: none;
   }
 
