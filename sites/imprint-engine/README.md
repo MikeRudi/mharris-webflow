@@ -17,6 +17,12 @@ Use pinned jsDelivr releases when switching to stable production code.
 
 ## Notes
 
+- Success Stories now uses the same Finsweet 2.7.1 search/topic filtering and
+  responsive sidebar as Blog. Search stays above the dropdown in the same form.
+  Each CMS card wrapper has native `success-stories-item` positioning so its
+  absolute link cannot cover the sidebar or neighbouring cards. See
+  [success-stories-filter-notes.md](success-stories-filter-notes.md) for setup and checks.
+
 - Blog filters on tablet and phones use the existing native Webflow dropdown as
   an overlay. The filter wrapper stays sticky at 7rem; the absolute panel has
   its own vertical scroll area capped at `calc(100dvh - 10rem)`. Scroll isolation
