@@ -134,7 +134,21 @@ function blogFilterPanel() {
     if (frame === null) frame = requestAnimationFrame(measure);
   }
 
-  const observer = new MutationObserver(schedule);
+  function alignOpenPanel() {
+    if (panel.classList.contains("w--open")) {
+      const stickyTop = parseFloat(getComputedStyle(filter).top) || 0;
+      const distance = filter.getBoundingClientRect().top - stickyTop;
+      if (distance > 1) {
+        const target = window.scrollY + distance;
+        if (window.lenis) window.lenis.scrollTo(target, { immediate: true, force: true });
+        else window.scrollTo({ top: target, behavior: "instant" });
+      }
+    }
+    schedule();
+  }
+
+  // Webflow updates the open class before the next paint, including keyboard opens.
+  const observer = new MutationObserver(alignOpenPanel);
   observer.observe(panel, { attributes: true, attributeFilter: ["class"] });
   $(window).on("resize.blogFilterPanel scroll.blogFilterPanel", schedule);
   viewport?.addEventListener("resize", schedule);
