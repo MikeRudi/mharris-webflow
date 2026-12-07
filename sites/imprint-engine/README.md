@@ -24,8 +24,8 @@ Use pinned jsDelivr releases when switching to stable production code.
   are skipped. Heading size still comes from existing typography classes.
   Publish attribute changes in Webflow, then refresh staging. The converted tags
   appear in the rendered DOM, not the original HTML source.
-  Product overview and its eight detail pages use component-bound SEO heading
-  props. Existing native heading-tag props remain preserved, while the new
+  All 45 Solutions pages (Product, Service, Team, Industry and Use Case) use
+  component-bound SEO heading props. Existing native heading-tag props remain preserved, while the new
   string props drive custom attributes (Webflow does not allow changing prop types).
   New controls live in each component's SEO group; their tooltip is exactly
   `h1, h2, h3, h4, h5, h6`. Split 6 pairs each item's label and heading in order.
@@ -33,6 +33,17 @@ Use pinned jsDelivr releases when switching to stable production code.
   Page Header Full Background and Accordion 04, keeping the original content bindings.
   Staging checks on 7 December 2026 confirmed one rendered H1 per Product page
   and unchanged heading typography, spacing and dimensions at 1440, 768 and 390px.
+  The remaining 36 Solutions pages add 87 controls across 27 more components.
+  Accordion 01 - Single uses the same item label/heading pairing as Split 6.
+  Image + Copy Split, Image Cards 4, Page Header - Gifting, Teams and Page Header
+  Form also use their original text blocks in place of native heading blocks.
+  Teams reconnects its section title to the original Heading content prop and
+  uses the native `teams-heading-spacing` utility to preserve its former H2
+  margins (1.25rem above, 0.625rem below).
+  The 36-page staging check also confirmed one rendered H1 per page, successful
+  attribute conversions, no JavaScript errors, and unchanged heading typography,
+  spacing and dimensions across 108 page/viewport combinations. The asynchronous
+  HubSpot catalogue form title was checked separately after its form loaded.
 
 - Navigation uses its own breakpoint: mobile through 1150px, desktop from 1151px.
   `src/styles.css` extends the native tablet nav styles into 992–1150px, while
