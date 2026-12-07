@@ -9,22 +9,13 @@ h6:where([seo-heading]) {
   font: inherit;
 }
 
-/* The open mobile blog filter covers the viewport without changing page flow. */
+/* The open mobile blog filter reaches both edges without changing page flow. */
 @media screen and (max-width: 991px) {
   .blog-filter .filter-collapse:has(.filter-collapse-toggle.w--open) {
     left: calc(50% - 50vw);
     width: 100vw;
     max-width: none;
     background-color: #fff;
-  }
-
-  .blog-filter .filter-collapse:has(.filter-collapse-toggle.w--open)::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    background-color: #fff;
-    pointer-events: none;
   }
 
   .blog-filter .filter-collapse-toggle.w--open {
@@ -39,7 +30,6 @@ h6:where([seo-heading]) {
   .blog-filter .filter-collapse-list.w--open {
     border: 0;
     border-radius: 0;
-    height: calc(100dvh - 10rem);
   }
 }
 
