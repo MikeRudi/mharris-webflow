@@ -11,6 +11,10 @@ h6:where([seo-heading]) {
 
 /* The open mobile blog filter reaches both edges without changing page flow. */
 @media screen and (max-width: 991px) {
+  .blog-filter:has(.filter-collapse-toggle.w--open) .search-field-wrap {
+    display: none;
+  }
+
   body:has(.blog-filter .filter-collapse-toggle.w--open) .nav-wrap {
     z-index: 51;
   }
@@ -47,10 +51,21 @@ h6:where([seo-heading]) {
   }
 
   .blog-filter .filter-collapse-list.w--open {
+    display: flex;
+    flex-direction: column;
+    row-gap: 0.5em;
     z-index: 1;
     top: calc(100% - 1px);
     border: 0;
     border-radius: 0;
+  }
+}
+
+@media screen and (min-width: 992px) {
+  .blog-filter .filter-collapse-list {
+    display: flex;
+    flex-direction: column;
+    row-gap: 1rem;
   }
 }
 
