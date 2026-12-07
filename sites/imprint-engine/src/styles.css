@@ -1,3 +1,14 @@
+/* Keep converted text typography in its existing classes, above tag defaults. */
+h1:where([seo-heading]),
+h2:where([seo-heading]),
+h3:where([seo-heading]),
+h4:where([seo-heading]),
+h5:where([seo-heading]),
+h6:where([seo-heading]) {
+  margin: 0;
+  font: inherit;
+}
+
 /* Content filtering must override native flex/grid display rules. */
 [home-faq-item][hidden],
 [faq-category][hidden],

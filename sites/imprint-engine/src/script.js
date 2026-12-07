@@ -47,6 +47,7 @@ const onMobile = (fn) => gsap.matchMedia().add("(max-width: 991px)", fn);
 function initSite() {
   if (isWebflowEditor()) return null;
   if (initSite.cleanup) initSite.cleanup();
+  seoHeadings();
   const cleanups = [initLenis(), articleListing(), customProducts(), careerOpenings(), productUpdates(), featureComparison(), featureDetails(), navTheme(), navigationDropdowns(), navigationSearch(), accordionLabels(), accordionSplitCards(), accordionImageCards(), accordionOne(), filterOne(),
     catalogueAnimation(), homeFaqAnimation(), homeBackgroundMotion(), gradientBreathOne(), gradientAnimations(),
     compareDropAnimation(), compareGradientAnimation(), dropTextAnimation(), homeOutroAnimation(), testimonialEnvelopeAnimation(), flexGrowAnimation(), shopSlider(), videoPopupAnimation()];
@@ -86,6 +87,27 @@ function initSite() {
 }
 
 $(initSite);
+
+function seoHeadings() {
+  // Trial on Product overview; convert before animations capture their targets.
+  if (window.location.pathname.replace(/\/+$/, "") !== "/solutions-by-product") return;
+
+  $("[seo-heading]").each(function () {
+    const tag = this.getAttribute("seo-heading").trim().toLowerCase();
+    if (!/^h[1-6]$/.test(tag) || this.localName === tag) return;
+    if (!/^(div|p|span|h[1-6])$/.test(this.localName)) return;
+    if (this.querySelector("h1, h2, h3, h4, h5, h6") || this.parentElement?.closest("h1, h2, h3, h4, h5, h6")) return;
+
+    const heading = document.createElement(tag);
+    Array.from(this.attributes).forEach(({ name, value }) => heading.setAttribute(name, value));
+    if (heading.getAttribute("role") === "heading") {
+      heading.removeAttribute("role");
+      heading.removeAttribute("aria-level");
+    }
+    while (this.firstChild) heading.appendChild(this.firstChild);
+    this.replaceWith(heading);
+  });
+}
 
 function articleListing() {
   // Shared CMS listing controls for Success Stories and Blogs.

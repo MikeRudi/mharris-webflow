@@ -17,6 +17,14 @@ Use pinned jsDelivr releases when switching to stable production code.
 
 ## Notes
 
+- SEO heading trial: on `/solutions-by-product` only, add `seo-heading="h1"`
+  through `seo-heading="h6"` to an individual text block. `seoHeadings()` changes
+  its tag before site animations initialize, keeping attributes and child content.
+  Existing matching headings are left intact; invalid values and nested headings
+  are skipped. Heading size still comes from existing typography classes.
+  Publish attribute changes in Webflow, then refresh staging. The converted tags
+  appear in the rendered DOM, not the original HTML source.
+
 - Navigation uses its own breakpoint: mobile through 1150px, desktop from 1151px.
   `src/styles.css` extends the native tablet nav styles into 992–1150px, while
   `src/script.js` uses the same cutoff for menu initialization, dropdowns and
