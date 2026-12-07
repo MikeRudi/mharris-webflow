@@ -112,11 +112,15 @@ function seoHeadings() {
 function blogFilterPanel() {
   const panel = document.querySelector(".blog-filter .filter-collapse-list");
   if (!panel) return null;
+  const filter = panel.closest(".blog-filter");
   const viewport = window.visualViewport;
   let frame = null;
 
   function measure() {
     frame = null;
+    const bounds = filter.getBoundingClientRect();
+    filter.style.setProperty("--blog-filter-left-inset", `${Math.max(0, bounds.left)}px`);
+    filter.style.setProperty("--blog-filter-right-inset", `${Math.max(0, window.innerWidth - bounds.right)}px`);
     if (window.innerWidth > 767 || !panel.classList.contains("w--open")) {
       panel.style.removeProperty("--blog-filter-panel-height");
       return;
@@ -141,6 +145,8 @@ function blogFilterPanel() {
     viewport?.removeEventListener("resize", schedule);
     if (frame !== null) cancelAnimationFrame(frame);
     panel.style.removeProperty("--blog-filter-panel-height");
+    filter.style.removeProperty("--blog-filter-left-inset");
+    filter.style.removeProperty("--blog-filter-right-inset");
   };
 }
 
