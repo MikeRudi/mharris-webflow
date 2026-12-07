@@ -11,6 +11,10 @@ h6:where([seo-heading]) {
 
 /* The open mobile blog filter reaches both edges without changing page flow. */
 @media screen and (max-width: 991px) {
+  .success-stories .filter-clear-block {
+    display: none;
+  }
+
   .blog-filter:has(.filter-collapse-toggle.w--open) .search-field-wrap {
     display: none;
   }
