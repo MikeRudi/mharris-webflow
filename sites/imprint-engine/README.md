@@ -25,6 +25,10 @@ Use pinned jsDelivr releases when switching to stable production code.
   These styles are authored in Webflow at the medium breakpoint. Staging checks
   on 7 December 2026 at 991 and 390px confirmed internal panel scrolling without
   moving the page, stable results when toggling, and normal downward page scrolling.
+  Search now sits above the toggle inside the same form and hides while the
+  dropdown is open. Keep `fs-list-emptyfacet="hide"` on each topic checkbox
+  wrapper, never on the whole form: Finsweet otherwise hides the form during
+  result updates and interrupts typing by removing focus from the search input.
 
 - SEO headings: add `seo-heading="h1"` through `seo-heading="h6"` to an
   individual text block. `seoHeadings()` runs wherever the attribute is present and changes
