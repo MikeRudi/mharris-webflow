@@ -44,6 +44,17 @@ Use pinned jsDelivr releases when switching to stable production code.
   attribute conversions, no JavaScript errors, and unchanged heading typography,
   spacing and dimensions across 108 page/viewport combinations. The asynchronous
   HubSpot catalogue form title was checked separately after its form loaded.
+  The next static-page pass covers 22 published pages: Home, Company, Resources,
+  Wall of Love, Product and Contact/Support. Blog, Success Stories and all
+  collection template pages are excluded. It adds 118 SEO controls across 33
+  components and attributes to 19 headings authored directly on pages. Existing
+  native Integration card H3s remain native, preserving their default margins.
+  The homepage Stage 1 heading is its H1; later stages use H2s. Security &
+  Compliance and the Rebate Calculator retain their instance-specific H1s.
+  Decorative numbers, prices, rates, body descriptions and hidden icons are
+  kept as non-heading text. Original content props, bindings and animation hooks
+  are preserved. Checks covered 66 page/viewport combinations plus the homepage
+  scrub forward/back at 1440, 768 and 390px and the asynchronous Contact form title.
 
 - Navigation uses its own breakpoint: mobile through 1150px, desktop from 1151px.
   `src/styles.css` extends the native tablet nav styles into 992–1150px, while
