@@ -27,6 +27,12 @@ Use pinned jsDelivr releases when switching to stable production code.
   Product overview and its eight detail pages use component-bound SEO heading
   props. Existing native heading-tag props remain preserved, while the new
   string props drive custom attributes (Webflow does not allow changing prop types).
+  New controls live in each component's SEO group; their tooltip is exactly
+  `h1, h2, h3, h4, h5, h6`. Split 6 pairs each item's label and heading in order.
+  The original hidden text blocks replace the native headings in Page Header 01,
+  Page Header Full Background and Accordion 04, keeping the original content bindings.
+  Staging checks on 7 December 2026 confirmed one rendered H1 per Product page
+  and unchanged heading typography, spacing and dimensions at 1440, 768 and 390px.
 
 - Navigation uses its own breakpoint: mobile through 1150px, desktop from 1151px.
   `src/styles.css` extends the native tablet nav styles into 992–1150px, while
