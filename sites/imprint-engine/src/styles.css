@@ -19,6 +19,7 @@ h6:where([seo-heading]) {
   }
 
   .blog-filter .filter-collapse-toggle.w--open {
+    z-index: 1;
     border: 0;
     border-radius: 0;
   }
@@ -27,7 +28,7 @@ h6:where([seo-heading]) {
     content: "";
     position: fixed;
     inset: 0;
-    z-index: -1;
+    z-index: 0;
     background-color: rgb(255 255 255 / 30%);
     pointer-events: none;
   }
@@ -37,6 +38,7 @@ h6:where([seo-heading]) {
   }
 
   .blog-filter .filter-collapse-list.w--open {
+    z-index: 1;
     border: 0;
     border-radius: 0;
   }
@@ -44,6 +46,7 @@ h6:where([seo-heading]) {
 
 @media screen and (max-width: 767px) {
   .blog-filter .filter-collapse-list.w--open {
+    height: var(--blog-filter-panel-height, calc(100dvh - 9rem));
     max-height: var(--blog-filter-panel-height, calc(100dvh - 9rem));
   }
 }

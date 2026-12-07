@@ -13,12 +13,13 @@ HEAD CODE
   // Resolve main once. CSS and JS always come from the same commit.
   const mhRepo = "MikeRudi/mharris-webflow";
   const mhSource = new Map();
+  const mhRefresh = Date.now();
   window.mhVersion = fetch(`https://api.github.com/repos/${mhRepo}/commits/main?v=${Date.now()}`, { cache: "no-store" })
     .then((response) => { if (!response.ok) throw new Error("Commit lookup failed"); return response.json(); })
     .then((commit) => commit.sha).catch(() => "main");
   window.mhFetch = function (path) {
     if (!mhSource.has(path)) mhSource.set(path, mhVersion.then(async (version) => {
-      const response = await fetch(`https://raw.githubusercontent.com/${mhRepo}/${version}/${path}`,
+      const response = await fetch(`https://raw.githubusercontent.com/${mhRepo}/${version}/${path}${version === "main" ? `?v=${mhRefresh}` : ""}`,
         { cache: version === "main" ? "no-store" : "force-cache" });
       if (!response.ok) throw new Error("Could not load: " + path);
       return response.text();
