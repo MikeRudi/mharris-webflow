@@ -27,8 +27,11 @@ Use pinned jsDelivr releases when switching to stable production code.
   moving the page, stable results when toggling, and normal downward page scrolling.
   Search now sits above the toggle inside the same form and hides while the
   dropdown is open. Keep `fs-list-emptyfacet="hide"` on each topic checkbox
-  wrapper, never on the whole form: Finsweet otherwise hides the form during
+  CMS item wrapper, never on the whole form: Finsweet otherwise hides the form during
   result updates and interrupts typing by removing focus from the search input.
+  Hide the CMS row rather than its inner label so empty rows do not leave gaps.
+  The desktop sidebar has a native 18rem width and cannot shrink as results change;
+  tablet and phones retain their full-width layout.
 
 - SEO headings: add `seo-heading="h1"` through `seo-heading="h6"` to an
   individual text block. `seoHeadings()` runs wherever the attribute is present and changes
