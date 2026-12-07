@@ -9,6 +9,26 @@ h6:where([seo-heading]) {
   font: inherit;
 }
 
+/* Join the open mobile blog dropdown into one outline. */
+@media screen and (max-width: 991px) {
+  .blog-filter .filter-collapse-toggle.w--open {
+    border-radius: 0;
+    border-bottom-color: transparent;
+  }
+
+  .blog-filter .filter-collapse-toggle.w--open .w-icon-dropdown-toggle {
+    transform: rotate(180deg);
+  }
+
+  .blog-filter .filter-collapse-list.w--open {
+    border-top: 0;
+    border-right: 1px solid #d1d5dc;
+    border-bottom: 1px solid #d1d5dc;
+    border-left: 1px solid #d1d5dc;
+    border-radius: 0;
+  }
+}
+
 /* Content filtering must override native flex/grid display rules. */
 [home-faq-item][hidden],
 [faq-category][hidden],
