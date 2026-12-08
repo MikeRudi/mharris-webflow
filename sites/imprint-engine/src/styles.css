@@ -355,7 +355,8 @@ input.career-benefits-scrollbar {
   }
   [lander-wrap] [layout-end] [home-end-brackets] {
     position: absolute;
-    top: var(--home-final-mark-top, 6.5rem);
+    /* Keep the animated mark at least 2rem above the fitted final copy. */
+    top: min(var(--home-final-mark-top, 6.5rem), calc(var(--home-final-content-top) - clamp(2rem, calc(var(--home-final-content-top) - 8rem), 6.125rem) - 2rem));
     left: 50%;
     transform: translateX(-50%);
     height: clamp(2rem, calc(var(--home-final-content-top) - 8rem), 6.125rem);
