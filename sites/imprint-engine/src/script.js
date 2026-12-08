@@ -5416,10 +5416,10 @@ function testimonialEnvelopeAnimation() {
       else if (openedOnce) finishOpening();
       else enterSection(visibilityTrigger.direction);
     }
-    const unbind = bindControlActivation($buttons, "testimonialSwiper", $button => {
+    function stepCards(direction) {
       if (!ready) finishOpening();
+      if (arrowTween) arrowTween.progress(1);
       stopArrow(); keepLoopCentered();
-      const direction = $button.is("[testimonial-next]") ? 1 : -1;
       const position = { value: carousel.scrollLeft };
       if (reduced.matches) {
         carousel.scrollLeft += direction * loopStep; keepLoopCentered(); return;
@@ -5428,13 +5428,16 @@ function testimonialEnvelopeAnimation() {
         duration: motion.swipe.duration, ease: motion.swipe.ease,
         onUpdate: () => { carousel.scrollLeft = position.value; },
         onComplete: () => { arrowTween = null; keepLoopCentered(); } });
+    }
+    const unbind = bindControlActivation($buttons, "testimonialSwiper", $button => {
+      stepCards($button.is("[testimonial-next]") ? 1 : -1);
     });
     function down(event) {
       if (!ready || !event.isPrimary || event.button !== 0 || event.target.closest("a,button,input")) return;
       const touch = event.pointerType !== "mouse";
       if (!touch) { stopArrow(); keepLoopCentered(); }
       drag = { id: event.pointerId, x: event.clientX, y: event.clientY,
-        scroll: carousel.scrollLeft, pending: touch };
+        scroll: carousel.scrollLeft, pending: touch, touch };
       if (touch) return;
       carousel.setPointerCapture(event.pointerId);
       carousel.style.cursor = "grabbing";
@@ -5447,18 +5450,20 @@ function testimonialEnvelopeAnimation() {
         const vertical = Math.abs(event.clientY - drag.y);
         if (Math.max(horizontal, vertical) < motion.swipe.touchThresholdRem * rem()) return;
         if (horizontal < vertical * motion.swipe.touchDirectionRatio) { up(); return; }
-        stopArrow(); keepLoopCentered();
         drag.pending = false;
-        drag.x = event.clientX;
-        drag.scroll = carousel.scrollLeft;
         carousel.setPointerCapture(event.pointerId);
       }
+      if (drag.touch) return;
       carousel.scrollLeft = drag.scroll + drag.x - event.clientX;
     }
-    function up() {
-      if (!drag) return;
+    function up(event) {
+      if (!drag || (event && event.pointerId !== drag.id)) return;
+      const distance = event ? drag.x - event.clientX : 0;
+      const swipe = event?.type === "pointerup" && drag.touch && !drag.pending &&
+        Math.abs(distance) >= motion.swipe.touchThresholdRem * rem();
       if (carousel.hasPointerCapture(drag.id)) carousel.releasePointerCapture(drag.id);
       drag = null; carousel.style.cursor = "grab";
+      if (swipe) stepCards(Math.sign(distance));
     }
     let width = carousel.clientWidth;
     let viewportWidth = document.documentElement.clientWidth;
