@@ -5245,7 +5245,8 @@ function testimonialEnvelopeAnimation() {
     scroll: { start: "top 70%", end: "center center", fromBelowViewport: 0.3 },
     lift: { start: 0, duration: 0.32, distance: 4, ease: "power1.in" },
     spread: { start: 0.22, duration: 0.78, ease: "power1.inOut" },
-    swipe: { duration: 0.45, ease: "power1.inOut", edgeCards: 2 },
+    swipe: { duration: 0.45, ease: "power1.inOut", edgeCards: 2,
+      touchThresholdRem: 0.875, touchDirectionRatio: 1.35 },
     stack: { width: 0.76, top: [0.07, 0.21, 0.36], left: [0.13, 0.08, 0.14], rotation: [2, -2, 4] },
   };
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -5309,6 +5310,8 @@ function testimonialEnvelopeAnimation() {
       carousel.style.overflowX = ready ? "auto" : "hidden";
       carousel.style.overflowY = "hidden";
       carousel.style.scrollSnapType = "none";
+      // Keep vertical scrolling native; horizontal touch dragging waits for clear intent.
+      carousel.style.touchAction = "pan-y pinch-zoom";
       carousel.style.overflowAnchor = "none"; track.style.overflowAnchor = "none";
       carousel.style.cursor = ready ? "grab" : "default";
       cards.forEach((card, i) => {
@@ -5424,14 +5427,31 @@ function testimonialEnvelopeAnimation() {
         onComplete: () => { arrowTween = null; keepLoopCentered(); } });
     });
     function down(event) {
-      stopArrow(); keepLoopCentered();
-      if (!ready || event.pointerType !== "mouse" || event.button !== 0 || event.target.closest("a,button,input")) return;
-      drag = { id: event.pointerId, x: event.clientX, scroll: carousel.scrollLeft };
+      if (!ready || !event.isPrimary || event.button !== 0 || event.target.closest("a,button,input")) return;
+      const touch = event.pointerType !== "mouse";
+      if (!touch) { stopArrow(); keepLoopCentered(); }
+      drag = { id: event.pointerId, x: event.clientX, y: event.clientY,
+        scroll: carousel.scrollLeft, pending: touch };
+      if (touch) return;
       carousel.setPointerCapture(event.pointerId);
       carousel.style.cursor = "grabbing";
       event.preventDefault();
     }
-    function move(event) { if (drag) carousel.scrollLeft = drag.scroll + drag.x - event.clientX; }
+    function move(event) {
+      if (!drag || event.pointerId !== drag.id) return;
+      if (drag.pending) {
+        const horizontal = Math.abs(event.clientX - drag.x);
+        const vertical = Math.abs(event.clientY - drag.y);
+        if (Math.max(horizontal, vertical) < motion.swipe.touchThresholdRem * rem()) return;
+        if (horizontal < vertical * motion.swipe.touchDirectionRatio) { up(); return; }
+        stopArrow(); keepLoopCentered();
+        drag.pending = false;
+        drag.x = event.clientX;
+        drag.scroll = carousel.scrollLeft;
+        carousel.setPointerCapture(event.pointerId);
+      }
+      carousel.scrollLeft = drag.scroll + drag.x - event.clientX;
+    }
     function up() {
       if (!drag) return;
       if (carousel.hasPointerCapture(drag.id)) carousel.releasePointerCapture(drag.id);
