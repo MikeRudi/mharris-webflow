@@ -1256,7 +1256,7 @@ function homeAnimation() {
     tablet: {
       minWidth: 768,
       text: { headingCharacters: null, paragraphCharacters: 72 },
-      cards: { centerYRem: 1, maxRadiusRem: 18 },
+      cards: { centerYRem: 4, maxRadiusRem: 18 },
       centerIntro: true,
       logoBottomRem: 2,
     },
