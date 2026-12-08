@@ -5330,6 +5330,8 @@ function testimonialEnvelopeAnimation() {
       openedOnce = true;
       revealProgress = 1;
       timeline.progress(1).pause();
+      // Finished cards no longer need a composited clip while Safari scrolls/recycles them.
+      gsap.set(cards, { clearProps: "clipPath" });
       interactive(true);
     }
     function resetOpening() {
@@ -5363,6 +5365,7 @@ function testimonialEnvelopeAnimation() {
       // Keep the authored left anchor; reveal cards up to the viewport's right edge.
       carousel.style.width = `${Math.max(0, document.documentElement.clientWidth - carousel.getBoundingClientRect().left)}px`;
       width = carousel.clientWidth;
+      viewportWidth = document.documentElement.clientWidth;
       trigger?.kill(); visibilityTrigger?.kill(); timeline?.kill();
       trigger = null; visibilityTrigger = null;
       restoreOrder();
@@ -5458,7 +5461,11 @@ function testimonialEnvelopeAnimation() {
       drag = null; carousel.style.cursor = "grab";
     }
     let width = carousel.clientWidth;
-    function scheduleBuild() {
+    let viewportWidth = document.documentElement.clientWidth;
+    function scheduleBuild(event) {
+      // iPhone browser chrome changes height during gestures; keep the current cards intact.
+      if (event?.type === "resize" && width === carousel.clientWidth &&
+          viewportWidth === document.documentElement.clientWidth) return;
       cancelAnimationFrame(resizeFrame); resizeFrame = requestAnimationFrame(build);
     }
     const observer = new ResizeObserver(() => {
