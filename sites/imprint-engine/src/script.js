@@ -4988,7 +4988,7 @@ function compareDropAnimation() {
         id: `compare-drop-${index + 1}`,
         trigger: track,
         start: () => `${dropMotion.scroll.startOffset}px ${dropMotion.scroll.screenPosition * 100}%`,
-        end: (self) => self.start + Math.max(1, travel),
+        end: () => `+=${Math.max(1, travel)}`,
         onUpdate: self => draw(self.progress),
         onRefreshInit: measure,
         onRefresh: self => draw(self.progress),
