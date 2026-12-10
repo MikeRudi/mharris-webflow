@@ -9,12 +9,12 @@
   transition: none;
 }
 
-.logo-icon .img-rel.max-height[only-black] {
+.logo-icon .img-rel.max-height.black-only {
   opacity: 0.4;
   transition: opacity 250ms ease-out;
 }
 
-.logo-item:hover .logo-icon .img-rel.max-height[only-black] {
+.logo-item:hover .logo-icon .img-rel.max-height.black-only {
   opacity: 1;
   transition: none;
 }
