@@ -17,11 +17,10 @@ Use pinned jsDelivr releases when switching to stable production code.
 
 ## Notes
 
-- Desktop Safari and Firefox use pre-blurred homepage textures from
-  `src/home-preblur/v1/`, keeping the original scroll timing and desktop layout.
-  `homePreblurredArtwork()` crossfades the baked drop stages and follows the
-  existing orb geometry. Chrome keeps live SVG filters; tablet and phones keep
-  their existing mobile animation. The texture URLs are pinned to their asset commit.
+- Desktop Safari and Firefox use soft CSS radial gradients on the homepage,
+  keeping the existing desktop choreography without live blur filters or texture
+  downloads. `homeSoftGradients()` fades the bottom glow, side colour pools and
+  drop glow on the existing scroll clock. Chrome and tablet/phone behavior stay unchanged.
 
 - Success Stories now uses the same Finsweet 2.7.1 search/topic filtering and
   responsive sidebar as Blog. Search stays above the dropdown in the same form.

@@ -30,33 +30,43 @@
   }
 }
 
-/* Safari and Firefox composite pre-blurred textures instead of live blur surfaces. */
-[lander-wrap].is-home-preblurred,
-[lander-wrap].is-home-preblurred * {
+/* Desktop Safari and Firefox use soft gradient edges without live blur filters. */
+[lander-wrap].is-home-soft,
+[lander-wrap].is-home-soft * {
   filter: none !important;
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
 
-[lander-wrap].has-home-preblurred-artwork [home-gradient-piece],
-[lander-wrap].has-home-preblurred-artwork [home-drop-base] > :not([home-preblurred-layer]),
-[lander-wrap].has-home-preblurred-artwork [home-gradient-line] {
-  visibility: hidden !important;
+[lander-wrap].is-home-soft [home-gradient-orbit] {
+  opacity: 0 !important;
 }
 
-[lander-wrap].has-home-preblurred-artwork [home-end-ripple] {
-  border-color: transparent !important;
-}
-
-[home-preblurred-layer],
-[home-preblurred-ripple] {
+.home-soft-gradients,
+.home-soft-gradient-intro,
+.home-soft-gradient-pool {
+  position: absolute;
+  inset: 0;
   pointer-events: none;
 }
 
-[home-preblurred-ripple] {
+.home-soft-gradient-intro {
+  background: radial-gradient(ellipse 85% 42% at 50% 110%, #5f11ea 0%, rgb(95 17 234 / 75%) 24%, rgb(42 111 242 / 50%) 48%, rgb(0 220 250 / 15%) 68%, transparent 100%);
+}
+
+.home-soft-gradient-pool {
+  background:
+    radial-gradient(ellipse 40% 44% at 22% 55%, rgb(95 36 159 / 65%) 0%, rgb(95 17 234 / 32%) 35%, rgb(42 111 242 / 14%) 58%, transparent 100%),
+    radial-gradient(ellipse 40% 44% at 78% 55%, rgb(42 111 242 / 45%) 0%, rgb(95 17 234 / 26%) 35%, rgb(0 220 250 / 9%) 58%, transparent 100%);
+}
+
+.home-soft-gradient-drop {
   position: absolute;
-  max-width: none;
-  object-fit: fill;
+  width: clamp(16rem, 34vw, 36rem);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  background: radial-gradient(ellipse closest-side, rgb(126 40 217 / 65%) 0%, rgb(95 36 159 / 42%) 25%, rgb(42 111 242 / 22%) 52%, rgb(0 220 250 / 6%) 72%, transparent 100%);
 }
 
 /* Keep converted text typography in its existing classes, above tag defaults. */
