@@ -4438,6 +4438,23 @@ function navTheme() {
     mode: $(element).is("[nav-light]") ? "nav-light" : "nav-dark",
   }));
   const triggers = [];
+  let refreshTimer = null, destroyed = false;
+  let pageHeight = document.documentElement.scrollHeight;
+
+  function scheduleNavRefresh() {
+    if (destroyed) return;
+    clearTimeout(refreshTimer);
+    refreshTimer = setTimeout(() => {
+      refreshTimer = null;
+      if (destroyed) return;
+      ScrollTrigger.refresh();
+      pageHeight = document.documentElement.scrollHeight;
+    }, 150);
+  }
+
+  function imageLoaded(event) {
+    if (event.target.tagName === "IMG") scheduleNavRefresh();
+  }
 
   function setNavMode(mode) {
     if (currentMode === mode) return;
@@ -4477,7 +4494,21 @@ function navTheme() {
   ScrollTrigger.addEventListener("refresh", syncNavMode);
   syncNavMode();
 
+  // Rich-text images and late content can move the footer after the first measurement.
+  const heightObserver = window.ResizeObserver && new ResizeObserver(() => {
+    if (document.documentElement.scrollHeight !== pageHeight) scheduleNavRefresh();
+  });
+  if (heightObserver) heightObserver.observe(document.body);
+  document.addEventListener("load", imageLoaded, true);
+  document.addEventListener("error", imageLoaded, true);
+  if (document.fonts) document.fonts.ready.then(scheduleNavRefresh);
+
   return () => {
+    destroyed = true;
+    clearTimeout(refreshTimer);
+    if (heightObserver) heightObserver.disconnect();
+    document.removeEventListener("load", imageLoaded, true);
+    document.removeEventListener("error", imageLoaded, true);
     triggers.forEach((trigger) => trigger.kill());
     ScrollTrigger.removeEventListener("refresh", syncNavMode);
     restoreNavs();
