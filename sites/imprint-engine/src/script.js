@@ -2620,6 +2620,9 @@ function homeAnimation() {
 function homePreblurredArtwork(root, timeline) {
   // These textures contain the original SVG blur, rendered once instead of on every scroll frame.
   const assetBase = "https://cdn.jsdelivr.net/gh/MikeRudi/mharris-webflow@8172b56faa5743e79e32d621455c211629662506/sites/imprint-engine/src/home-preblur/v1/";
+  const assetFallback = "https://raw.githubusercontent.com/MikeRudi/mharris-webflow/8172b56faa5743e79e32d621455c211629662506/sites/imprint-engine/src/home-preblur/v1/";
+  const assetSources = new Map();
+  const assetUrl = file => assetSources.get(file) || assetBase + file;
   const svgNS = "http://www.w3.org/2000/svg";
   const added = [], files = new Set();
   let ready = false, disposed = false;
@@ -2639,9 +2642,10 @@ function homePreblurredArtwork(root, timeline) {
     let previousFiles = [];
     function blend(a, b, progress) {
       [a, b].forEach((file, i) => {
-        if (previousFiles[i] !== file) images[i].setAttribute("href", assetBase + file);
+        const url = assetUrl(file);
+        if (previousFiles[i] !== url) images[i].setAttribute("href", url);
       });
-      previousFiles = [a, b];
+      previousFiles = [assetUrl(a), assetUrl(b)];
       images[0].style.opacity = String(1 - progress);
       images[1].style.opacity = String(progress);
     }
@@ -2681,7 +2685,7 @@ function homePreblurredArtwork(root, timeline) {
     image.src = assetBase + file; image.alt = ""; image.setAttribute("home-preblurred-ripple", "");
     image.setAttribute("aria-hidden", "true"); image.draggable = false;
     source.append(image); added.push(image); files.add(file);
-    return { source, image };
+    return { source, image, file };
   });
   function measureRings() {
     if (disposed) return;
@@ -2723,11 +2727,18 @@ function homePreblurredArtwork(root, timeline) {
   }
   measureRings();
   window.addEventListener("resize", measureRings);
-  Promise.all(Array.from(files, file => {
+  Promise.all(Array.from(files, async file => {
     const image = new Image(); image.src = assetBase + file;
-    return image.decode();
+    try { await image.decode(); }
+    catch {
+      image.src = assetFallback + file;
+      await image.decode();
+      assetSources.set(file, image.src);
+    }
   })).then(() => {
     if (disposed) return;
+    rings.forEach(({ image, file }) => { image.src = assetUrl(file); });
+    if (lineGlow) lineGlow.querySelector("image").setAttribute("href", assetUrl("line.webp"));
     ready = true; render(); root.classList.add("has-home-preblurred-artwork");
   }).catch(() => { /* Retain the existing filter-free fallback if an asset cannot load. */ });
   return { render, destroy() {
