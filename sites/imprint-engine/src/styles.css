@@ -42,8 +42,17 @@
   opacity: 0 !important;
 }
 
-[lander-wrap].is-home-soft .home-end-ripples {
-  scale: 1 1.35;
+[lander-wrap].is-home-soft [home-end-ripple] {
+  border-color: transparent;
+  background: radial-gradient(ellipse closest-side,
+    transparent 48%,
+    rgb(183 209 255 / 3%) 58%,
+    rgb(183 209 255 / 14%) 70%,
+    rgb(183 209 255 / 38%) 80%,
+    rgb(183 209 255 / 18%) 88%,
+    rgb(183 209 255 / 5%) 95%,
+    transparent 100%);
+  background-origin: border-box;
 }
 
 .home-soft-gradients,
