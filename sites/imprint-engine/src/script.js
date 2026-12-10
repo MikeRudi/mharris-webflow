@@ -1268,6 +1268,10 @@ function homeAnimation() {
     dropWidthRem: 3.25,
   };
   const homeRoot = $("[lander-wrap]").first()[0];
+  const safariDesktop = !homeMobile.enabled && /Safari\//.test(navigator.userAgent) &&
+    /Apple/.test(navigator.vendor) && !/Chrome|Chromium|CriOS|FxiOS|Edg|OPR|OPiOS|Android/.test(navigator.userAgent);
+  const hadSafariClass = homeRoot.classList.contains("is-home-safari");
+  homeRoot.classList.toggle("is-home-safari", safariDesktop);
   const homeScrollElement = $("[layout-start]")[0];
   const homeScreenElement = $("[layout-end]")[0];
   const homeAuthoredHeight = homeScrollElement.style.getPropertyValue("height");
@@ -2530,6 +2534,7 @@ function homeAnimation() {
   // CLEANUP — restore the desktop scene when leaving this breakpoint.
   return () => {
     homeRestingIsDestroyed = true;
+    homeRoot.classList.toggle("is-home-safari", hadSafariClass);
     homeRestingIsActive = false;
     if (homeRestingObserver) homeRestingObserver.disconnect();
     $(document).off(".homeRestingVisibility");
