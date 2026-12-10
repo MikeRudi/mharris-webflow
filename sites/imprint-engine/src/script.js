@@ -2731,9 +2731,9 @@ function homePreblurredArtwork(root, timeline) {
     const image = new Image(); image.src = assetBase + file;
     try { await image.decode(); }
     catch {
-      image.src = assetFallback + file;
-      await image.decode();
-      assetSources.set(file, image.src);
+      const fallbackImage = new Image(); fallbackImage.src = assetFallback + file;
+      await fallbackImage.decode();
+      assetSources.set(file, fallbackImage.src);
     }
   })).then(() => {
     if (disposed) return;
