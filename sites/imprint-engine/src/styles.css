@@ -19,6 +19,17 @@
   transition: none;
 }
 
+@media screen and (max-width: 991px) {
+  .logo-icon .img-rel.max-height,
+  .logo-item:hover .logo-icon .img-rel.max-height,
+  .logo-icon .img-rel.max-height.black-only,
+  .logo-item:hover .logo-icon .img-rel.max-height.black-only {
+    filter: none;
+    opacity: 1;
+    transition: none;
+  }
+}
+
 /* Keep converted text typography in its existing classes, above tag defaults. */
 h1:where([seo-heading]),
 h2:where([seo-heading]),
