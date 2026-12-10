@@ -17,6 +17,12 @@ Use pinned jsDelivr releases when switching to stable production code.
 
 ## Notes
 
+- Desktop Safari and Firefox use pre-blurred homepage textures from
+  `src/home-preblur/v1/`, keeping the original scroll timing and desktop layout.
+  `homePreblurredArtwork()` crossfades the baked drop stages and follows the
+  existing orb geometry. Chrome keeps live SVG filters; tablet and phones keep
+  their existing mobile animation. The texture URLs are pinned to their asset commit.
+
 - Success Stories now uses the same Finsweet 2.7.1 search/topic filtering and
   responsive sidebar as Blog. Search stays above the dropdown in the same form.
   Each CMS card wrapper has native `success-stories-item` positioning so its

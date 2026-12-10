@@ -1268,10 +1268,11 @@ function homeAnimation() {
     dropWidthRem: 3.25,
   };
   const homeRoot = $("[lander-wrap]").first()[0];
-  const safariDesktop = !homeMobile.enabled && /Safari\//.test(navigator.userAgent) &&
-    /Apple/.test(navigator.vendor) && !/Chrome|Chromium|CriOS|FxiOS|Edg|OPR|OPiOS|Android/.test(navigator.userAgent);
-  const hadSafariClass = homeRoot.classList.contains("is-home-safari");
-  homeRoot.classList.toggle("is-home-safari", safariDesktop);
+  const safariDesktop = /Safari\//.test(navigator.userAgent) && /Apple/.test(navigator.vendor) &&
+    !/Chrome|Chromium|CriOS|FxiOS|Edg|OPR|OPiOS|Android/.test(navigator.userAgent);
+  const usePreblurredHome = !homeMobile.enabled && (safariDesktop || /Firefox\//.test(navigator.userAgent));
+  const hadPreblurredClass = homeRoot.classList.contains("is-home-preblurred");
+  homeRoot.classList.toggle("is-home-preblurred", usePreblurredHome);
   const homeScrollElement = $("[layout-start]")[0];
   const homeScreenElement = $("[layout-end]")[0];
   const homeAuthoredHeight = homeScrollElement.style.getPropertyValue("height");
@@ -2376,6 +2377,7 @@ function homeAnimation() {
       ?? homeEndRipple.reveal.opacity[["outer", "middle", "inner"][index]],
   }, homeEndRipple.reveal);
   let homeRippleStarted = false;
+  const preblurredHome = usePreblurredHome ? homePreblurredArtwork(homeRoot, homeTimeline) : null;
 
   // Keep the original scroll distance per timing unit, cutting off the unused tail.
   if (homeTimeline.duration() > 1.00001) {
@@ -2394,6 +2396,7 @@ function homeAnimation() {
       homeRippleTimeline.pause(0);
     }
     if (!homeMobile.enabled && homeTimeline.time() >= homeTimeline.labels["gradientDots.spin"]) moveGradientDots();
+    preblurredHome?.render();
     if (homeMobile.enabled) return;
     // A backdrop blur inside the changing clip forces costly backdrop recaptures.
     // Switch it off just before the wipe; retain the nav's authored colour and border.
@@ -2534,7 +2537,8 @@ function homeAnimation() {
   // CLEANUP — restore the desktop scene when leaving this breakpoint.
   return () => {
     homeRestingIsDestroyed = true;
-    homeRoot.classList.toggle("is-home-safari", hadSafariClass);
+    preblurredHome?.destroy();
+    homeRoot.classList.toggle("is-home-preblurred", hadPreblurredClass);
     homeRestingIsActive = false;
     if (homeRestingObserver) homeRestingObserver.disconnect();
     $(document).off(".homeRestingVisibility");
@@ -2611,6 +2615,126 @@ function homeAnimation() {
       }
     );
   };
+}
+
+function homePreblurredArtwork(root, timeline) {
+  // These textures contain the original SVG blur, rendered once instead of on every scroll frame.
+  const assetBase = "https://cdn.jsdelivr.net/gh/MikeRudi/mharris-webflow@8172b56faa5743e79e32d621455c211629662506/sites/imprint-engine/src/home-preblur/v1/";
+  const svgNS = "http://www.w3.org/2000/svg";
+  const added = [], files = new Set();
+  let ready = false, disposed = false;
+  const svgNode = (tag, attributes = {}) => {
+    const node = document.createElementNS(svgNS, tag);
+    Object.entries(attributes).forEach(([name, value]) => node.setAttribute(name, value));
+    return node;
+  };
+  function pair(parent, firstFile, bounds) {
+    const group = svgNode("g", { "home-preblurred-layer": "", "aria-hidden": "true" });
+    const images = [0, 1].map(() => {
+      const image = svgNode("image", { ...bounds, preserveAspectRatio: "none" });
+      group.append(image);
+      return image;
+    });
+    parent.append(group); added.push(group);
+    let previousFiles = [];
+    function blend(a, b, progress) {
+      [a, b].forEach((file, i) => {
+        if (previousFiles[i] !== file) images[i].setAttribute("href", assetBase + file);
+      });
+      previousFiles = [a, b];
+      images[0].style.opacity = String(1 - progress);
+      images[1].style.opacity = String(progress);
+    }
+    blend(firstFile, firstFile, 0);
+    return { group, images, blend };
+  }
+  const orbs = Array.from(root.querySelectorAll("[home-gradient-piece]")).map(source => ({
+    source, ...pair(source.parentNode, "orb-0.webp", {}),
+  }));
+  for (let i = 0; i < 4; i++) files.add(`orb-${i}.webp`);
+
+  const base = root.querySelector("[home-drop-base]");
+  const drop = base && pair(base, "drop-0.webp", { x: -180, y: -180, width: 583, height: 675 });
+  const labels = timeline.labels;
+  const dropFrames = Array.from({ length: 5 }, (_, i) => ({ file: `drop-${i}.webp`,
+    time: gsap.utils.interpolate(labels["drop.soften"], labels["drop.soften:end"], i / 4) }));
+  dropFrames.push({ file: "drop-4.webp", time: labels["dropColours.base"] });
+  for (let i = 1; i <= 4; i++) dropFrames.push({ file: `drop-${i + 4}.webp`,
+    time: gsap.utils.interpolate(labels["dropColours.base"], labels["dropColours.sharpen:end"], i / 4) });
+  dropFrames.forEach(frame => files.add(frame.file));
+
+  const line = root.querySelector("[home-gradient-line]");
+  let lineGlow, lineClip;
+  if (line) {
+    const svg = line.ownerSVGElement;
+    const clip = svgNode("clipPath", { id: uniqueElementId("home-preblurred-line"), clipPathUnits: "userSpaceOnUse" });
+    lineClip = svgNode("rect", { x: -120, y: 280, width: 0, height: 100 });
+    clip.append(lineClip); svg.querySelector("defs").append(clip); added.push(clip);
+    lineGlow = svgNode("g", { "clip-path": `url(#${clip.id})`, "home-preblurred-layer": "" });
+    lineGlow.append(svgNode("image", { href: assetBase + "line.webp", x: -120, y: 280,
+      width: 1680, height: 100, preserveAspectRatio: "none" }));
+    line.after(lineGlow); added.push(lineGlow); files.add("line.webp");
+  }
+  const rings = Array.from(root.querySelectorAll("[home-end-ripple]")).map(source => {
+    const file = `ripple-${source.getAttribute("home-end-ripple")}.webp`;
+    const image = document.createElement("img");
+    image.src = assetBase + file; image.alt = ""; image.setAttribute("home-preblurred-ripple", "");
+    image.setAttribute("aria-hidden", "true"); image.draggable = false;
+    source.append(image); added.push(image); files.add(file);
+    return { source, image };
+  });
+  function measureRings() {
+    if (disposed) return;
+    rings.forEach(({ source, image }) => {
+      // Native borders scale with the desktop layout; include their baked blur's outer padding.
+      const inset = parseFloat(getComputedStyle(source).borderTopWidth) * 2.32;
+      Object.assign(image.style, { left: `${-inset}px`, top: `${-inset}px`,
+        width: `calc(100% + ${inset * 2}px)`, height: `calc(100% + ${inset * 2}px)` });
+    });
+  }
+  function render() {
+    if (!ready || disposed) return;
+    orbs.forEach(({ source, group, images, blend }) => {
+      const opacity = parseFloat(source.style.opacity || "1");
+      group.style.display = opacity > 0 ? "" : "none";
+      if (opacity <= 0) return;
+      group.style.opacity = String(opacity);
+      const rx = parseFloat(source.getAttribute("rx")), ry = parseFloat(source.getAttribute("ry"));
+      const cx = parseFloat(source.getAttribute("cx")), cy = parseFloat(source.getAttribute("cy"));
+      const progress = gsap.utils.clamp(0, 3, (900 - rx) / (900 - 160) * 3);
+      const index = Math.min(2, Math.floor(progress));
+      blend(`orb-${index}.webp`, `orb-${index + 1}.webp`, progress - index);
+      images.forEach(image => {
+        image.setAttribute("x", cx - rx - 232); image.setAttribute("y", cy - ry - 232);
+        image.setAttribute("width", (rx + 232) * 2); image.setAttribute("height", (ry + 232) * 2);
+      });
+    });
+    if (drop) {
+      const time = timeline.time();
+      const next = dropFrames.findIndex(frame => frame.time > time);
+      const index = next < 0 ? dropFrames.length - 2 : Math.max(0, next - 1);
+      const a = dropFrames[index], b = dropFrames[index + 1];
+      drop.blend(a.file, b.file, gsap.utils.clamp(0, 1, (time - a.time) / (b.time - a.time)));
+    }
+    if (lineGlow) {
+      lineGlow.style.opacity = line.style.opacity || "0";
+      lineClip.setAttribute("width", Math.max(0, 1620 - parseFloat(line.getAttribute("stroke-dashoffset") || "1560")));
+    }
+  }
+  measureRings();
+  window.addEventListener("resize", measureRings);
+  Promise.all(Array.from(files, file => {
+    const image = new Image(); image.src = assetBase + file;
+    return image.decode();
+  })).then(() => {
+    if (disposed) return;
+    ready = true; render(); root.classList.add("has-home-preblurred-artwork");
+  }).catch(() => { /* Retain the existing filter-free fallback if an asset cannot load. */ });
+  return { render, destroy() {
+    disposed = true; window.removeEventListener("resize", measureRings);
+    root.classList.remove("has-home-preblurred-artwork");
+    added.forEach(node => node.remove());
+  } };
 }
 
 function teamProfilesAnimation() {
