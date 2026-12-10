@@ -1,3 +1,13 @@
+/* Restore each logo's original colours when its icon wrapper is hovered. */
+.logo-icon .img-rel.max-height {
+  filter: brightness(0);
+  transition: filter 0.35s ease;
+}
+
+.logo-icon:hover .img-rel.max-height {
+  filter: brightness(1);
+}
+
 /* Keep converted text typography in its existing classes, above tag defaults. */
 h1:where([seo-heading]),
 h2:where([seo-heading]),
