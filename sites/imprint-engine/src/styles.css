@@ -9,6 +9,16 @@
   transition: filter 200ms ease-in;
 }
 
+.logo-icon .img-rel.max-height[only-black] {
+  opacity: 0.7;
+  transition: opacity 250ms ease-out;
+}
+
+.logo-item:hover .logo-icon .img-rel.max-height[only-black] {
+  opacity: 1;
+  transition: opacity 200ms ease-in;
+}
+
 /* Keep converted text typography in its existing classes, above tag defaults. */
 h1:where([seo-heading]),
 h2:where([seo-heading]),
