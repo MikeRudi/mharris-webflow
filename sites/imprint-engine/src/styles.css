@@ -1,14 +1,3 @@
-/* Hover gap trial: expose another pixel of the existing gradient without shifting tiles. */
-.logo-list-layout .logo-item {
-  clip-path: inset(0);
-  transition: clip-path 250ms ease-out;
-}
-
-.logo-list-layout .logo-item:hover {
-  clip-path: inset(1px);
-  transition: clip-path 200ms ease-in;
-}
-
 /* Restore each logo's original colours when its parent item is hovered. */
 .logo-icon .img-rel.max-height {
   filter: grayscale(1);
@@ -17,7 +6,7 @@
 
 .logo-item:hover .logo-icon .img-rel.max-height {
   filter: grayscale(0);
-  transition: filter 200ms ease-in;
+  transition: none;
 }
 
 .logo-icon .img-rel.max-height[only-black] {
@@ -27,7 +16,7 @@
 
 .logo-item:hover .logo-icon .img-rel.max-height[only-black] {
   opacity: 1;
-  transition: opacity 200ms ease-in;
+  transition: none;
 }
 
 /* Keep converted text typography in its existing classes, above tag defaults. */
