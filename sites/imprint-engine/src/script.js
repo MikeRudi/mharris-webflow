@@ -4213,18 +4213,18 @@ function navigationSearch() {
     function lockScroll() {
       // Mobile navigation already owns its body lock; desktop search owns only this one.
       if ($root.hasClass("is-mobile-open") || scrollLock) return;
-      const html = document.documentElement, body = document.body;
-      scrollLock = { html: html.style.overflow, body: body.style.overflow,
+      const html = document.documentElement;
+      scrollLock = { html: html.style.overflow,
         gutter: html.style.scrollbarGutter, stopped: Boolean(window.lenis?.isStopped) };
       html.style.scrollbarGutter = "stable";
-      html.style.overflow = "hidden"; body.style.overflow = "hidden";
+      // Body overflow would change the sticky homepage hero's scroll container.
+      html.style.overflow = "hidden";
       window.lenis?.stop();
     }
     function unlockScroll() {
       if (!scrollLock) return;
       document.documentElement.style.overflow = scrollLock.html;
       document.documentElement.style.scrollbarGutter = scrollLock.gutter;
-      document.body.style.overflow = scrollLock.body;
       if (!scrollLock.stopped) window.lenis?.start();
       scrollLock = null;
     }
