@@ -33,9 +33,11 @@ for direct stylesheet or script loading.
 ## Notes
 
 - Desktop Safari and Firefox use soft CSS radial gradients on the homepage,
-  keeping the existing desktop choreography without live blur filters or texture
-  downloads. `homeSoftGradients()` fades the bottom glow, side colour pools and
-  drop glow on the existing scroll clock. Chrome and tablet/phone behavior stay unchanged.
+  keeping the existing desktop choreography without live blur filters.
+  `homeSoftGradients()` fades the bottom glow, side colour pools and drop glow
+  on the existing scroll clock. Only the drop uses two pre-blurred WebP images,
+  embedded in the CSS so the uploaded text files remain self-contained.
+  Chrome and tablet/phone behavior stay unchanged.
 
 - Success Stories now uses the same Finsweet 2.7.1 search/topic filtering and
   responsive sidebar as Blog. Search stays above the dropdown in the same form.

@@ -2617,13 +2617,46 @@ function homeAnimation() {
 }
 
 function homeSoftGradients(root, timeline) {
-  // Soft edges come from gradient stops; there are no image assets or live blur filters.
+  // Background softness comes from gradient stops; only the drop uses baked artwork.
   const motion = {
     pool: { start: "secondScene.reveal", duration: 0.05, ease: "power1.in" },
     drop: { start: "drop.appear", duration: 0.075, ease: "power1.in" },
+    colour: { start: "dropColours.base", duration: timeline.labels["dropColours.sharpen:end"] - timeline.labels["dropColours.base"], ease: "power1.in" },
     finish: { start: "finish.clip", duration: timeline.labels["finish.clip:end"] - timeline.labels["finish.clip"], ease: "power1.in" },
   };
   const artwork = root.querySelector("[home-gradient-svg]");
+  let disposed = false;
+  const dropBase = artwork.querySelector("[home-drop-base]");
+  const dropTextures = document.createElementNS("http://www.w3.org/2000/svg", "g");
+  dropTextures.setAttribute("home-soft-drop-images", "");
+  dropTextures.setAttribute("aria-hidden", "true");
+  dropTextures.style.visibility = "hidden";
+  const artworkStyle = getComputedStyle(root);
+  const textureSources = ["base", "colour"].map(name =>
+    artworkStyle.getPropertyValue(`--home-soft-drop-${name}`).trim().slice(1, -1));
+  if (dropBase && textureSources.every(source => source.startsWith("data:image/webp;base64,"))) {
+    const images = textureSources.map(source => {
+      const image = document.createElementNS("http://www.w3.org/2000/svg", "image");
+      Object.entries({ href: source, x: -180, y: -180, width: 583, height: 675,
+        preserveAspectRatio: "none" }).forEach(([name, value]) => image.setAttribute(name, value));
+      dropTextures.append(image);
+      return image;
+    });
+    dropBase.append(dropTextures);
+    gsap.set(images[0], { opacity: 1 });
+    gsap.set(images[1], { opacity: 0 });
+    timeline.to(images[0], { opacity: 0, duration: motion.colour.duration, ease: motion.colour.ease }, motion.colour.start)
+      .fromTo(images[1], { opacity: 0 }, { opacity: 1, duration: motion.colour.duration, ease: motion.colour.ease,
+        immediateRender: false }, motion.colour.start);
+    Promise.all(textureSources.map(async source => {
+      const image = new Image(); image.src = source;
+      await image.decode();
+    })).then(() => {
+      if (disposed) return;
+      root.classList.add("has-home-soft-drop");
+      dropTextures.style.visibility = "visible";
+    }).catch(() => { /* Keep the native drop if the embedded artwork cannot decode. */ });
+  }
   const states = document.createElement("div");
   states.className = "home-soft-gradients";
   states.setAttribute("aria-hidden", "true");
@@ -2655,6 +2688,9 @@ function homeSoftGradients(root, timeline) {
   positionDropGlow();
   ScrollTrigger.addEventListener("refresh", positionDropGlow);
   return { destroy() {
+    disposed = true;
+    dropTextures.remove();
+    root.classList.remove("has-home-soft-drop");
     ScrollTrigger.removeEventListener("refresh", positionDropGlow);
     states.remove();
   } };
