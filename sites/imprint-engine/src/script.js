@@ -4060,11 +4060,6 @@ function navigationDropdowns() {
 
     $triggers.on(`pointerenter${ns}`, function (event) {
       if (desktopMenu.matches && event.originalEvent.pointerType === "mouse") open(this);
-    }).on(`click${ns}`, function (event) {
-      if (!desktopMenu.matches) return;
-      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      active?.trigger === this ? close() : open(this);
     }).on(`keydown${ns}`, function (event) {
       if (!desktopMenu.matches) return;
       if (event.key !== "ArrowDown" && event.key !== " ") return;
