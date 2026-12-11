@@ -7,13 +7,28 @@
 
 ## Webflow loading
 
-Use `webflow-custom-code.txt` for the current site-level head/footer setup.
-The development loader resolves GitHub `main` once, fetches CSS and JS together
-from that commit, and executes after the deferred libraries and Webflow's jQuery
-are ready. Refresh staging after pushing changes.
+Production uses CSS and JavaScript exported as `.txt` files, uploaded to Webflow
+and loaded through the site's custom code. The editable sources remain
+`src/styles.css` and `src/script.js`.
 
-Keep development on this loader to avoid jsDelivr branch-cache delays.
-Use pinned jsDelivr releases when switching to stable production code.
+For future custom-code changes:
+
+1. Check which loader is active. Switch the testing site from uploaded snapshots
+   to the GitHub development loader when needed, with Michael's authorization
+   for any Webflow settings edits.
+2. Edit the source files, push to GitHub, and review the changes.
+3. Export fresh `custom-css.txt` and `custom-js.txt` copies to
+   `C:/Users/miker/OneDrive/Desktop/imprint exports/`.
+4. Michael uploads the new files and reconnects the uploaded URLs in site settings.
+   Use one loading method at a time; never execute both script copies.
+
+`webflow-custom-code.txt` retains the development head/footer setup. Its loader
+resolves GitHub `main` once and fetches CSS and JS from that same commit, executing
+after the deferred libraries and Webflow's jQuery are ready. Keep the existing
+library scripts and page-specific embeds when switching the custom-code source.
+Uploaded `.txt` assets should be fetched as text and injected as style/script
+elements, as in the development loader, rather than relying on their MIME type
+for direct stylesheet or script loading.
 
 ## Notes
 
