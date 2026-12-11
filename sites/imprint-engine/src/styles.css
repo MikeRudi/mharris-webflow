@@ -82,6 +82,24 @@
   background: radial-gradient(ellipse closest-side, rgb(126 40 217 / 65%) 0%, rgb(95 36 159 / 42%) 25%, rgb(42 111 242 / 22%) 52%, rgb(0 220 250 / 6%) 72%, transparent 100%);
 }
 
+/* Paint the active tab gradient on its text, rather than its parent flex link, for Safari. */
+.accord-06-wrap [accord-item].active [accord-1-title] {
+  background: none;
+  background-clip: border-box;
+  -webkit-background-clip: border-box;
+  color: inherit;
+  -webkit-text-fill-color: initial;
+}
+
+.accord-06-wrap [accord-item].active [accord-1-title] > .text-x {
+  display: block;
+  background: var(--pbv-1, linear-gradient(90deg, #674dc7 24.52%, #55a6d1 69.71%));
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
 /* Keep converted text typography in its existing classes, above tag defaults. */
 h1:where([seo-heading]),
 h2:where([seo-heading]),
